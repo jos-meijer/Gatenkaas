@@ -1,0 +1,44 @@
+name: Controle
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v7
+
+      - name: uv installeren
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Afhankelijkheden installeren
+        run: uv sync --locked
+
+      - name: Opmaak controleren
+        run: uv run ruff format --check
+
+      - name: Lint controleren
+        run: uv run ruff check
+
+      - name: Types controleren
+        run: uv run ty check
+
+      - name: Tests draaien
+        run: uv run pytest -q
+
+      - name: Migraties en nepdata controleren
+        env:
+          DATABASE_URL: sqlite+aiosqlite:///./ci.db
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run python populate_db.py
