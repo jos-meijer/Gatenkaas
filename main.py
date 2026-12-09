@@ -7,9 +7,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import text
+from sqlalchemy import select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+import models
 from database import DbSession, engine
 from regels.diensten import DIENSTEN
 from regels.indeling import KAN_INGEDEELD_WORDEN, KAN_NIET, ONVOLDOENDE_INFORMATIE, REGELS, beoordeel, indeling, telling
@@ -65,9 +66,13 @@ async def beveiligingsheaders(request: Request, call_next):
 @app.get("/health")
 async def health(db: DbSession):
     try:
-        await db.execute(text("SELECT 1"))
+        await db.execute(select(models.Team.id).limit(1))
+        await db.execute(select(models.Vrijwilliger.id).limit(1))
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Database niet bereikbaar") from exc
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database niet bereikbaar of niet bijgewerkt",
+        ) from exc
     return {"status": "ok"}
 
 
@@ -142,7 +147,7 @@ async def team_pagina(request: Request, naam: str, db: DbSession):
 
 @app.exception_handler(StarletteHTTPException)
 async def http_fout(request: Request, exception: StarletteHTTPException):
-    if request.url.path.startswith("/api"):
+    if request.url.path.startswith("/api") or request.url.path == "/health":
         return await http_exception_handler(request, exception)
     melding = exception.detail or "Er ging iets mis. Controleer je verzoek en probeer het opnieuw."
     return templates.TemplateResponse(

@@ -1,5 +1,7 @@
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from regels.indeling import REGELS
 from tests.conftest import voeg_vrijwilliger_toe
@@ -55,6 +57,17 @@ async def test_health(client: AsyncClient):
     response = await client.get("/health")
 
     assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("tabel", ["teams", "vrijwilligers"])
+async def test_health_meldt_ontbrekende_tabel(client: AsyncClient, db_session: AsyncSession, tabel: str):
+    await db_session.execute(text(f"DROP TABLE {tabel}"))
+
+    response = await client.get("/health")
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Database niet bereikbaar of niet bijgewerkt"}
 
 
 @pytest.mark.anyio
