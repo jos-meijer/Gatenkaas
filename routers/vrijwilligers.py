@@ -5,7 +5,8 @@ import models
 from database import DbSession
 from regels.diensten import DIENSTEN
 from regels.indeling import beoordeel
-from routers.teams import team_met_naam, veldfout
+from routers.fouten import veldfout
+from routers.teams import team_met_naam
 from schemas import DienstBeoordeling, VrijwilligerCreate, VrijwilligerResponse
 
 router = APIRouter()

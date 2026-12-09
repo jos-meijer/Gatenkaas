@@ -3,13 +3,10 @@ from sqlalchemy import func, select, update
 
 import models
 from database import DbSession
+from routers.fouten import veldfout
 from schemas import TeamCreate, TeamResponse
 
 router = APIRouter()
-
-
-def veldfout(status_code: int, veld: str, melding: str) -> HTTPException:
-    return HTTPException(status_code=status_code, detail=[{"loc": ["body", veld], "msg": melding, "type": "veldfout"}])
 
 
 async def alle_teams(db: DbSession) -> list[models.Team]:

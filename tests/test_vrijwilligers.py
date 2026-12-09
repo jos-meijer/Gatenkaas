@@ -51,6 +51,13 @@ async def test_onbekend_team_wordt_geweigerd(client: AsyncClient):
 
 
 @pytest.mark.anyio
+async def test_team_met_hoofdletters_wordt_kleine_letters(client: AsyncClient):
+    nieuw = await voeg_vrijwilliger_toe(client, team="Bar")
+
+    assert nieuw["team"] == "bar"
+
+
+@pytest.mark.anyio
 async def test_teamleider_ziet_alleen_eigen_team(client: AsyncClient):
     await voeg_vrijwilliger_toe(client, naam="Bart van de Bar", team="bar")
     await voeg_vrijwilliger_toe(client, naam="Karin van de Kassa", team="kassa")

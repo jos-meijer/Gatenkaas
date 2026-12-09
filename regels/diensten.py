@@ -19,7 +19,7 @@ class Dienst:
         return f"{self.dag} {self.tijd}".strip()
 
 
-DIENSTEN = [
+DIENSTEN: list[Dienst] = [
     Dienst("Opbouw donderdag", 16, False, "open", "donderdag", "09:00 - 17:00"),
     Dienst("Bar vrijdagavond", 18, False, "open", "vrijdag", "20:00 - 02:00"),
     Dienst("Kassa zaterdag", 16, False, "open", "zaterdag", "11:00 - 19:00"),
@@ -28,7 +28,7 @@ DIENSTEN = [
 ]
 
 
-def dienst_met_id(dienst_id):
+def dienst_met_id(dienst_id: str) -> Dienst | None:
     for dienst in DIENSTEN:
         if dienst.id == dienst_id:
             return dienst

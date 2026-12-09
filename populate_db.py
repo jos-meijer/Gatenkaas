@@ -5,7 +5,7 @@ from sqlalchemy import delete
 from database import AsyncSessionLocal, engine
 from models import STANDAARDTEAMS, Team, Vrijwilliger
 
-NEPDATA = [
+NEPDATA: list[dict[str, object]] = [
     {"naam": "Sanne de Boer", "email": "sanne@voorbeeld.nl", "team": "bar", "leeftijd": 22, "heeft_ehbo": True},
     {"naam": "Milan Visser", "email": "milan@voorbeeld.nl", "team": "bar", "leeftijd": 17},
     {"naam": "Fatima El Amrani", "email": "fatima@voorbeeld.nl", "team": "kassa", "leeftijd": 19},
@@ -14,7 +14,7 @@ NEPDATA = [
 ]
 
 
-async def vul_database():
+async def vul_database() -> None:
     async with AsyncSessionLocal() as db:
         await db.execute(delete(Vrijwilliger))
         await db.execute(delete(Team))

@@ -20,15 +20,26 @@ Bij elke uitkomst staat waarom. Een teamleider ziet alleen de vrijwilligers uit 
 
 De app heeft deze pagina's.
 
-| Pagina | Wat je ziet |
-|---|---|
-| Diensten (de startpagina) | Alle diensten van het weekend per dag, en per dienst hoeveel vrijwilligers die kunnen draaien |
-| Een dienst | Wie de dienst kan draaien, voor wie informatie ontbreekt, en wie niet kan en waarom |
-| Vrijwilligers | Iedereen die zich heeft aangemeld |
-| Een vrijwilliger | Per dienst of deze vrijwilliger hem kan draaien, en waarom |
-| Teams | Per team wie erin zit, zoals een teamleider het ziet. Hier voeg je teams toe, wijzig je teams en verwijder je teams |
-| Nieuwe vrijwilliger (de knop rechtsboven) | Een formulier dat de vrijwilliger via de API opslaat |
-| `/docs` | De API zelf, om uit te proberen |
+| Pagina                                    | Wat je ziet                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Diensten (de startpagina)                 | Alle diensten van het weekend per dag, en per dienst hoeveel vrijwilligers die kunnen draaien                       |
+| Een dienst                                | Wie de dienst kan draaien, voor wie informatie ontbreekt, en wie niet kan en waarom                                 |
+| Vrijwilligers                             | Iedereen die zich heeft aangemeld                                                                                   |
+| Een vrijwilliger                          | Per dienst of deze vrijwilliger hem kan draaien, en waarom                                                          |
+| Teams                                     | Per team wie erin zit, zoals een teamleider het ziet. Hier voeg je teams toe, wijzig je teams en verwijder je teams |
+| Nieuwe vrijwilliger (de knop rechtsboven) | Een formulier dat de vrijwilliger via de API opslaat                                                                |
+| `/docs`                                   | De API zelf, om uit te proberen                                                                                     |
+
+## Wat er bewust nog niet is
+
+Dit is een prototype. Deze dingen ontbreken met opzet. Het zijn geen bugs om zomaar op te lossen. De stand van zaken staat in `plan.md`.
+
+- Er is geen echte login. Iedereen kan elk team en elke vrijwilliger bekijken.
+- Vrijwilligers zijn nog niet echt in te roosteren op een dienst.
+- Vrijwilligers zijn nog niet te wijzigen; je kunt ze alleen toevoegen en verwijderen.
+- De lijst met diensten staat vast in `regels/diensten.py`; er is nog geen scherm om diensten te beheren.
+- Een e-mailadres hoeft niet uniek te zijn. Twee vrijwilligers met hetzelfde adres kunnen dus allebei in de app staan.
+- De leeftijd heeft geen bovengrens. Iemand van 200 kan erin.
 
 ## Installeren
 
@@ -130,14 +141,14 @@ Ga dan verder met `uv sync` uit de stappen hierboven.
 
 In deze tabel staan de problemen die het vaakst voorkomen, met wat je dan doet.
 
-| Je ziet | Doe dit |
-|---|---|
-| `uv` of `git` wordt niet herkend, of `command not found` | Sluit de terminal en open een nieuwe. Helpt dat niet, doe dan de installatiestap voor je systeem opnieuw |
-| `Please tell me who you are` bij een commit | Doe de twee `git config`-regels bij [Controleren of alles werkt](#controleren-of-alles-werkt) |
-| `address already in use` bij `fastapi dev` | Er draait al een app. Sluit die terminal, of start met `uv run fastapi dev main.py --port 8001` en open http://127.0.0.1:8001 |
-| `no such table` op een pagina | Draai `uv run alembic upgrade head` en ververs de pagina |
-| De pagina verandert niet na een wijziging | Kijk of de terminal met `fastapi dev` nog draait. Werk je in WSL, controleer dan of het project in `~` staat en niet onder `/mnt/c/` |
-| Een andere foutmelding | Plak de foutmelding in OpenCode en vraag wat er mis is |
+| Je ziet                                                  | Doe dit                                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `uv` of `git` wordt niet herkend, of `command not found` | Sluit de terminal en open een nieuwe. Helpt dat niet, doe dan de installatiestap voor je systeem opnieuw                             |
+| `Please tell me who you are` bij een commit              | Doe de twee `git config`-regels bij [Controleren of alles werkt](#controleren-of-alles-werkt)                                        |
+| `address already in use` bij `fastapi dev`               | Er draait al een app. Sluit die terminal, of start met `uv run fastapi dev main.py --port 8001` en open http://127.0.0.1:8001        |
+| `no such table` op een pagina                            | Draai `uv run alembic upgrade head` en ververs de pagina                                                                             |
+| De pagina verandert niet na een wijziging                | Kijk of de terminal met `fastapi dev` nog draait. Werk je in WSL, controleer dan of het project in `~` staat en niet onder `/mnt/c/` |
+| Een andere foutmelding                                   | Plak de foutmelding in OpenCode en vraag wat er mis is                                                                               |
 
 ## Hoe het project in elkaar zit
 
@@ -162,14 +173,14 @@ crewplanner/
 
 Elke map heeft een eigen `AGENTS.md` met afspraken die alleen daar gelden. De `AGENTS.md` in de hoofdmap geldt voor het hele project. Het dichtstbijzijnde bestand wint, en wat je in de chat zegt gaat altijd voor. In deze tabel staat per map de belangrijkste afspraak.
 
-| Map | De belangrijkste afspraak |
-|---|---|
-| `routers/` | Invoer controleren met Pydantic in `schemas.py` |
-| `regels/` | Geen database en geen FastAPI, en elke regel krijgt een test |
-| `templates/` | Bootstrap en `layout.html`, en nieuwe gegevens via een modal naar de API |
-| `static/` | JavaScript zonder framework, alleen voor formulieren en modals, en alleen naar de eigen API |
-| `alembic/` | Bij een veranderde tabel een nieuwe migratie maken, en nooit de database wissen |
-| `tests/` | Een bestaande test nooit aanpassen om hem groen te krijgen |
+| Map          | De belangrijkste afspraak                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| `routers/`   | Invoer controleren met Pydantic in `schemas.py`                                             |
+| `regels/`    | Geen database en geen FastAPI, en elke regel krijgt een test                                |
+| `templates/` | Bootstrap en `layout.html`, en nieuwe gegevens via een modal naar de API                    |
+| `static/`    | JavaScript zonder framework, alleen voor formulieren en modals, en alleen naar de eigen API |
+| `alembic/`   | Bij een veranderde tabel een nieuwe migratie maken, en nooit de database wissen             |
+| `tests/`     | Een bestaande test nooit aanpassen om hem groen te krijgen                                  |
 
 Claude Code leest `CLAUDE.md` in plaats van `AGENTS.md`. Daarom staat in elke map ook een `CLAUDE.md` met alleen de regel `@AGENTS.md`.
 

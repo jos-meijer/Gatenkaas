@@ -13,6 +13,11 @@ class VrijwilligerBase(BaseModel):
     leeftijd: int | None = Field(default=None, ge=0)
     heeft_ehbo: bool = False
 
+    @field_validator("team")
+    @classmethod
+    def team_in_kleine_letters(cls, team: str) -> str:
+        return team.lower()
+
 
 class VrijwilligerCreate(VrijwilligerBase):
     pass
