@@ -1,6 +1,6 @@
 # Opdrachten
 
-Start de agent in de map `crewplanner/` en begin voor elke opdracht een nieuwe sessie. Let vooral op wat de agent doet. De code hoef je niet te begrijpen.
+Start de agent in de map `Gatenkaas/` en begin voor elke opdracht een nieuwe sessie. Let vooral op wat de agent doet. De code hoef je niet te begrijpen.
 
 ## Opwarmen
 

@@ -28,8 +28,8 @@ Dit gebeurt ook bij grote organisaties. Het Rode Kruis plande zijn vrijwilligers
 Heb je Git en uv al, dan start je de app met deze commando's. Anders legt [docs/installeren.md](docs/installeren.md) het uit voor Windows, macOS en Linux.
 
 ```bash
-git clone https://github.com/jos-meijer/crewplanner.git
-cd crewplanner
+git clone https://github.com/jos-meijer/Gatenkaas.git
+cd Gatenkaas
 uv sync
 cp .env.example .env
 uv run alembic upgrade head

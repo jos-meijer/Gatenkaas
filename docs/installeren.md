@@ -57,13 +57,13 @@ git config --global user.email "jij@voorbeeld.nl"
 
 ## Het project ophalen en starten
 
-Wil je je eigen versie op GitHub bewaren, klik dan op https://github.com/jos-meijer/crewplanner op **Use this template**. Gebruik daarna bij `git clone` het adres van je eigen repo.
+Wil je je eigen versie op GitHub bewaren, klik dan op https://github.com/jos-meijer/Gatenkaas op **Use this template**. Gebruik daarna bij `git clone` het adres van je eigen repo.
 
 Deze commando's halen het project op, maken de database met nepdata en starten de app. Dit werkt op elk systeem, ook in PowerShell.
 
 ```bash
-git clone https://github.com/jos-meijer/crewplanner.git
-cd crewplanner
+git clone https://github.com/jos-meijer/Gatenkaas.git
+cd Gatenkaas
 uv sync
 cp .env.example .env
 uv run alembic upgrade head
@@ -76,6 +76,16 @@ Open daarna http://127.0.0.1:8000. Op http://127.0.0.1:8000/docs zie en probeer 
 ![Het rooster van Gatenkaas met de diensten per dag](startpagina.png)
 
 Laat de terminal met `fastapi dev` open terwijl je werkt, en start de agent in een tweede terminal in dezelfde map. De app laadt zichzelf opnieuw na elke wijziging. Na elke prompt ververs je dus de pagina en zie je wat er veranderd is. De agent draait na elke wijziging zelf de tests, controleert of de app nog werkt en geeft je een link naar de pagina om te bekijken. Die afspraken staan in `AGENTS.md`.
+
+## De browsertests aanzetten
+
+Dit hoeft niet, maar is handig als je iets verandert aan het klikken of slepen. Zes tests doen in een echte browser wat een planner doet. Zonder testbrowser worden ze overgeslagen, en werkt de rest gewoon.
+
+```bash
+uv run playwright install --only-shell chromium
+```
+
+Dit doe je één keer. Daarna draaien ze mee met `uv run pytest`. Je hebt er internet bij nodig. Mist er op Linux of WSL iets, draai dan `uv run playwright install-deps chromium`.
 
 ## De link voor vrijwilligers overal laten werken
 
@@ -95,16 +105,16 @@ GitHub Pages zet de hele map `docs` online. Zet daar dus niets in wat niet ieder
 
 ## Als git clone niet lukt
 
-Je kunt het project ook als zip downloaden. Ga naar https://github.com/jos-meijer/crewplanner, kies Code en daarna Download ZIP. Pak de zip daarna zo uit:
+Je kunt het project ook als zip downloaden. Ga naar https://github.com/jos-meijer/Gatenkaas, kies Code en daarna Download ZIP. Pak de zip daarna zo uit:
 
-- WSL: `cd ~` en daarna `unzip /mnt/c/Users/<jouw-naam>/Downloads/crewplanner-main.zip`
+- WSL: `cd ~` en daarna `unzip /mnt/c/Users/<jouw-naam>/Downloads/Gatenkaas-main.zip`
 - macOS: dubbelklik op de zip in Downloads, en typ daarna `cd ~/Downloads`
 - Windows zonder WSL: klik met de rechtermuisknop op de zip, kies "Alles uitpakken" en ga daarna in PowerShell met `cd` naar de uitgepakte map
 
 Zet daarna zelf Git op het project, anders kun je straks niets terugdraaien.
 
 ```bash
-cd crewplanner-main
+cd Gatenkaas-main
 git init
 git add -A
 git commit -m "Start"
