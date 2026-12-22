@@ -1,106 +1,64 @@
 # Gatenkaas
 
-Oefenproject voor de les vibe coding. Gebruik het als basis om aan te passen, uit te breiden of om te bouwen tot iets anders. Alle vrijwilligers, diensten en gegevens in deze app zijn verzonnen.
+Gatenkaas is een rooster voor de vrijwilligers van een festival. Ik heb het samen met een AI-agent gebouwd voor mijn les over vibe coden. Ik wil ermee laten zien dat je zelf een app kunt maken als je er een nodig hebt, ook als je geen programmeur bent. Dat ben ik zelf ook niet.
 
-Het project gebruikt FastAPI met async SQLAlchemy, Pydantic, Alembic, pytest en Bootstrap.
+Je mag alles hieruit gebruiken, aanpassen en ombouwen.
 
-## Waar het over gaat
+![Het rooster van Gatenkaas, met per dag de diensten en de vrije plekken](docs/startpagina.png)
 
-Een festival draait op vrijwilligers. De planner wil snel zien welke diensten nog mensen nodig hebben, en wie er kan. Niet iedereen mag overal staan. Achter de bar moet je minstens 18 zijn, en op de EHBO-post heb je een EHBO-diploma nodig.
+## De casus
 
-Een rooster zit vol gaten, en die moeten dicht. Vandaar de naam. Gatenkaas legt vrijwilligers vast, roostert ze in, en geeft per dienst een van deze uitkomsten:
+Dit festival is verzonnen, en alle namen en gegevens in de app ook.
 
-- Kan ingedeeld worden: de vrijwilliger voldoet aan alle voorwaarden.
-- Kan niet: de vrijwilliger voldoet niet aan een voorwaarde, staat al op een dienst die overlapt, of de dienst is vol.
-- Onvoldoende informatie: er ontbreken gegevens, zoals de geboortedatum.
+Stel, je organiseert een festival en je hebt een weekend lang mensen nodig achter de bar, bij de kassa en op de EHBO-post. Je probeert een rooster-app, maar daar heb je vooral gezeik mee. Iedereen moet de app installeren en een account maken, en de helft doet dat niet. Een andere app kan van alles, behalve controleren of iemand achter de bar wel 18 is.
 
-Bij elke uitkomst staat waarom. Je kunt de vrijwilligers ook per team bekijken.
+Dus zit je weer in Excel met een groepsapp ernaast. Op vrijdagavond staat er iemand van 17 achter de bar, en iemand anders is op twee plekken tegelijk ingedeeld.
 
-Voor wie de app is en wat die moet kunnen, staat in [docs/eisen.md](docs/eisen.md). Welke begrippen er zijn en hoe ze samenhangen, staat in [docs/domeinmodel.md](docs/domeinmodel.md). Hoe we tot het ontwerp kwamen, staat in [docs/ontwerp.md](docs/ontwerp.md).
+Dit gebeurt ook bij grote organisaties. Het Rode Kruis plande zijn vrijwilligers voor evenementen grotendeels met oude programma's en Excel, en [volgens Consultancy.nl](https://www.consultancy.nl/nieuws/61637/rode-kruis-moderniseert-it-systeem-voor-vrijwilligersplanning) was dat "tijdrovend en ook nog eens foutgevoelig". Voor de Nijmeegse Vierdaagse, met zo'n 800 vrijwilligers, is er daarom een eigen systeem gebouwd.
 
-## Een rondje door de app
+Jij hebt geen systeem voor 800 mensen nodig. Je wilt zien waar nog iemand moet staan en wie daar mag staan, en de app moet je tegenhouden als je iemand dubbel indeelt. Dat kun je op deze manier prima zelf regelen. In een supermarkt of bij een sportclub werkt het hetzelfde, alleen heb je daar andere regels.
 
-De app heeft deze pagina's.
+## Zomaar of onderbouwd vibe coden
 
-| Pagina                                    | Wat je ziet                                                                                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Rooster (de startpagina)                  | Alle diensten van het weekend, met wie er staat en wat er nog vrij is. Hier rooster je in, met klikken of slepen     |
-| Een dienst                                | Wie er staat, wie er nog kan, en wie niet kan en waarom                                                              |
-| Vrijwilligers                             | Iedereen die zich heeft aangemeld                                                                                   |
-| Een vrijwilliger                          | De gegevens, die je hier ook wijzigt, en per dienst of deze vrijwilliger hem kan draaien                             |
-| Teams                                     | Per team wie erin zit. Hier voeg je teams toe, wijzig je teams en verwijder je teams                                |
-| Nieuwe vrijwilliger (de knop rechtsboven) | Een formulier dat de vrijwilliger via de API opslaat                                                                |
-| `/docs`                                   | De API zelf, om uit te proberen                                                                                     |
+De term vibe coding komt van Andrej Karpathy. Hij bedoelde ermee dat je de AI laat bouwen en [vergeet dat er code bestaat](https://simonwillison.net/2025/Mar/19/vibe-coding/). Voor een weekendproject dat je daarna weggooit vond hij dat prima, en dat vind ik ook.
 
-## Wat er bewust nog niet is
+Zomaar vibe coden is voor mij dat je in Lovable of Replit typt dat je een website wilt, en kijkt wat eruit komt. Onderbouwd vibe coden is hoe dit project is gemaakt. Dit zijn de verschillen:
 
-Dit is een prototype. Deze dingen ontbreken met opzet. Het zijn geen bugs om zomaar op te lossen. De stand van zaken staat in `plan.md`.
+| | Zomaar | Onderbouwd |
+| --- | --- | --- |
+| Hoe je begint | Je typt "maak een rooster-app" | Je schrijft op wat er misgaat en wat de app moet kunnen |
+| Wie de keuzes maakt | De AI vult in wat jij niet zegt | De agent stelt vragen en jij beslist |
+| Hoe je weet of het klopt | Het ziet er goed uit | Je hebt vooraf opgeschreven wanneer het goed is, en tests controleren dat |
+| Wat je later nog weet | Dat het werkte | Waarom de app zo werkt, want dat staat in [docs](docs/eisen.md) |
 
-- Er is geen echte login. Iedereen kan elk team en elke vrijwilliger bekijken.
-- De app weet niet wanneer iemand beschikbaar is.
-- De lijst met diensten staat vast in `regels/diensten.py`; er is nog geen scherm om diensten te beheren.
-- Een e-mailadres hoeft niet uniek te zijn. Twee vrijwilligers met hetzelfde adres kunnen dus allebei in de app staan.
+Je kunt ook in Lovable eerst nadenken, en je kunt met een agent ook zomaar wat doen. Het verschil zit vooral in hoe je het aanpakt.
 
-## Installeren
+## Zo gaat het in de praktijk
 
-Je hebt Git en uv nodig. uv installeert ook Python, dus dat hoef je niet apart te doen. OpenCode heb je al geïnstalleerd in les 1. Volg hieronder de stappen voor je eigen besturingssysteem.
+Je doet steeds dezelfde vier stappen. Hieronder zie je hoe dat ging bij iemand die dubbel was ingedeeld.
 
-### Windows
+1. Behoefte: er staat iemand op twee plekken tegelijk, en dat merk je te laat.
+2. Eis: wie op zaterdag van 11:00 tot 19:00 bij de kassa staat, kan niet ook van 12:00 tot 00:00 op de EHBO-post staan. De app zegt met welke dienst het overlapt. Dit is eis E6 in [docs/eisen.md](docs/eisen.md).
+3. Bouwen: de agent maakt de regel en schrijft er een test bij.
+4. Controleren: je probeert het zelf in de app en vergelijkt het met de eis.
 
-Werk in Ubuntu (WSL), net als in les 1. Open Ubuntu via het Startmenu en volg de stappen bij [Linux en WSL](#linux-en-wsl). Zet het project in je Ubuntu-thuismap (`cd ~`) en niet ergens onder `/mnt/c/`. Daar is alles veel trager, en ziet de app wijzigingen soms niet.
+De agent houdt zich aan afspraken die in [AGENTS.md](AGENTS.md) staan. Daar staat bijvoorbeeld in dat de agent bij een vage wens eerst vragen stelt en pas bouwt als jij het goed vindt.
 
-Werk je zonder WSL, met de desktop-app van OpenCode, open dan PowerShell en typ deze twee commando's.
+Je kunt je afvragen of dit wel kan als je de code niet snapt. Voor een app als deze kan dat, omdat je controleert wat de app doet en de tests dat bij elke wijziging opnieuw doen. Je mist dan wel fouten die je niet aan de app ziet, zoals een gat in de beveiliging. Daarom staat hieronder wanneer je het beter niet zelf doet.
 
-```powershell
-winget install --id Git.Git -e
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
+Het is op zich best makkelijk te regelen, en je hoeft er niet heel bang voor te zijn. Gaat er iets stuk, dan [zet je het terug](#als-het-misgaat).
 
-Sluit PowerShell daarna en open een nieuwe. Ga dan verder bij [Het project ophalen en starten](#het-project-ophalen-en-starten). De commando's daar werken ook in PowerShell.
+## Wanneer ik dit niet zou doen
 
-### macOS
+Voor onderling gebruik vind ik dit prima. Je bouwt iets voor jezelf of voor een paar mensen die elkaar kennen, en je stuurt het naar elkaar toe. Een echt inlogsysteem heb je dan niet nodig.
 
-Open Terminal met Cmd + spatie en typ "Terminal". Typ daarna deze twee commando's.
+Moet je app echt online staan, met accounts, betalingen of gegevens van klanten, dan zou ik het niet zelf doen. Daar heb je iemand voor nodig die de beveiliging snapt en de app blijft onderhouden. Beveiligingsbedrijf Veracode liet meer dan 100 AI-modellen code schrijven, en in [45 procent van de gevallen](https://www.helpnetsecurity.com/2025/08/07/create-ai-code-security-risks/) zat er een beveiligingsfout in. Veracode verkoopt zelf oplossingen daarvoor, dus houd dat in je achterhoofd.
 
-```bash
-xcode-select --install
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
+Let ook op met gegevens van echte mensen. Werk je als vereniging of stichting met vrijwilligers, dan heb je [te maken met de AVG](https://www.kvk.nl/wetten-en-regels/ga-als-vereniging-goed-om-met-privacy-en-avg/). Oefen daarom met verzonnen gegevens, zoals hier.
 
-Het eerste commando installeert Git. Krijg je een venster, kies dan "Installeren" en wacht tot het klaar is. Meldt het commando dat Git al geïnstalleerd is, dan is dat ook goed. Sluit daarna de Terminal en open een nieuwe.
+## Zelf proberen
 
-### Linux en WSL
-
-Typ deze commando's in de terminal. Het laatste commando laadt de terminal opnieuw, zodat uv gevonden wordt.
-
-```bash
-sudo apt update
-sudo apt install -y git curl unzip
-curl -LsSf https://astral.sh/uv/install.sh | sh
-exec $SHELL
-```
-
-Gebruik je geen Ubuntu of Debian, installeer Git dan met de pakketbeheerder van je distributie.
-
-### Controleren of alles werkt
-
-Met deze twee commando's zie je of Git en uv goed zijn geïnstalleerd.
-
-```bash
-git --version
-uv --version
-```
-
-Zie je bij allebei een versienummer, dan ben je klaar. Heb je Git nog nooit gebruikt, vertel Git dan wie je bent. Anders kun je straks niet committen.
-
-```bash
-git config --global user.name "Jouw Naam"
-git config --global user.email "jij@voorbeeld.nl"
-```
-
-### Het project ophalen en starten
-
-Deze commando's halen het project op, maken de database met nepdata en starten de app. Dit werkt op elk systeem, ook in PowerShell.
+Heb je Git en uv al, dan start je de app met de commando's hieronder. Heb je die nog niet, kijk dan in [docs/installeren.md](docs/installeren.md). Daar staat het uitgelegd voor Windows, macOS en Linux.
 
 ```bash
 git clone https://github.com/jos-meijer/crewplanner.git
@@ -112,45 +70,60 @@ uv run python populate_db.py
 uv run fastapi dev main.py
 ```
 
-Open daarna http://127.0.0.1:8000. Op http://127.0.0.1:8000/docs zie en probeer je de API. Als alles goed gaat, zie je deze pagina.
+Open daarna http://127.0.0.1:8000. Wil je een eigen versie op GitHub, klik dan bovenaan deze pagina op "Use this template".
 
-![De startpagina van Gatenkaas met de diensten per dag](docs/startpagina.png)
+Probeer dit eens in de app:
 
-Laat de terminal met `fastapi dev` open terwijl je werkt, en start de agent in een tweede terminal in dezelfde map. De app laadt zichzelf opnieuw na elke wijziging. Na elke prompt ververs je dus de pagina en zie je wat er veranderd is. De agent draait na elke wijziging zelf de tests, controleert of de app nog werkt en geeft je een link naar de pagina om te bekijken. Die afspraken staan in `AGENTS.md`.
+- Klik op een vrije plek, of sleep er iemand heen.
+- Klik op Milan. Je ziet dan bij elke dienst of Milan kan, en anders waarom niet.
+- Vul bij Joep de geboortedatum in. Daarna kun je Joep inroosteren.
+- Klik op "Vul automatisch" en daarna op "Overnemen".
+- Ga naar Vrijwilligers, klik op "Plakken uit Excel" en plak een paar rijen met verzonnen mensen.
+- Klik op het potlood bij Daan en dan op "Kopieer rooster". Plak de tekst in een bericht. Zo krijgt Daan het rooster zonder een app te installeren.
 
-### Als git clone niet lukt
+## Opdrachten
 
-Je kunt het project ook als zip downloaden. Ga naar https://github.com/jos-meijer/crewplanner, kies Code en daarna Download ZIP. Pak de zip daarna zo uit:
+Start de agent in de map `crewplanner/` en begin voor elke opdracht een nieuwe sessie. Let vooral op wat de agent doet. De code hoef je niet te begrijpen.
 
-- WSL: `cd ~` en daarna `unzip /mnt/c/Users/<jouw-naam>/Downloads/crewplanner-main.zip`
-- macOS: dubbelklik op de zip in Downloads, en typ daarna `cd ~/Downloads`
-- Windows zonder WSL: klik met de rechtermuisknop op de zip, kies "Alles uitpakken" en ga daarna in PowerShell met `cd` naar de uitgepakte map
+### Opwarmen
 
-Zet daarna zelf Git op het project, anders kun je straks niets terugdraaien.
+Deze opdrachten kun je zo overnemen in de chat.
 
-```bash
-cd crewplanner-main
-git init
-git add -A
-git commit -m "Start"
-```
+1. "Je kunt twee vrijwilligers met hetzelfde e-mailadres toevoegen. Los dat op." Kijk of de agent er een test bij schrijft, en of je in het formulier een nette melding krijgt.
+2. "Houd bij of een vrijwilliger een rijbewijs heeft." Kijk of de agent vraagt waar je dat voor nodig hebt.
+3. "Voeg een nachtdienst toe op vrijdag van 23:00 tot 07:00, vanaf 16 jaar. Wie jonger is dan 18, mag niet na middernacht werken." Milan wordt op zaterdag 19 juni 18. Zoek uit waarom Milan de nachtdienst niet kan doen.
 
-Ga dan verder met `uv sync` uit de stappen hierboven.
+### Schrijf eerst zelf de eis
 
-### Problemen bij het installeren
+Schrijf hier eerst zelf op wat je wilt, waarom je het wilt en wanneer het goed is. Laat de agent daarna pas bouwen. In [docs/eisen.md](docs/eisen.md) zie je hoe zo'n eis eruitziet.
 
-In deze tabel staan de problemen die het vaakst voorkomen, met wat je dan doet.
+1. Beschikbaarheid: de app weet niet wanneer iemand kan. Laat de agent jou interviewen en schrijf samen de eisen op.
+2. EHBO onbekend: weten we niet of iemand een diploma heeft, dan telt dat nu als nee. Bedenk of je dat goed vindt.
+3. Teams en diensten: iedereen kan nu op elke dienst staan, uit welk team dan ook. Bedenk wat er gebeurt als een bardienst bij team Bar hoort.
+4. Vaag en scherp: vraag "maak het rooster slimmer". Begin daarna opnieuw met een eigen eis en vergelijk wat je krijgt.
+5. Controleren: pak een van je resultaten en kijk of het doet wat er in je eis staat.
 
-| Je ziet                                                  | Doe dit                                                                                                                              |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `uv` of `git` wordt niet herkend, of `command not found` | Sluit de terminal en open een nieuwe. Helpt dat niet, doe dan de installatiestap voor je systeem opnieuw                             |
-| `Please tell me who you are` bij een commit              | Doe de twee `git config`-regels bij [Controleren of alles werkt](#controleren-of-alles-werkt)                                        |
-| `address already in use` bij `fastapi dev`               | Er draait al een app. Sluit die terminal, of start met `uv run fastapi dev main.py --port 8001` en open http://127.0.0.1:8001        |
-| `no such table` op een pagina                            | Draai `uv run alembic upgrade head` en ververs de pagina                                                                             |
-| De pagina verandert niet na een wijziging                | Kijk of de terminal met `fastapi dev` nog draait. Werk je in WSL, controleer dan of het project in `~` staat en niet onder `/mnt/c/` |
-| Een andere foutmelding                                   | Plak de foutmelding in OpenCode en vraag wat er mis is                                                                               |
+### Je eigen idee
+
+Bedenk welke app je zelf mist op je werk, op school of bij je club. Schrijf in een paar zinnen op wat er nu misgaat en voor wie. Geef dat aan de agent met deze vraag erbij: "Stel me vragen tot je dit begrijpt, en schrijf dan de eisen op. Bouw nog niets."
+
+## Wat er bewust nog niet in zit
+
+Dit is een prototype, dus deze dingen ontbreken met opzet:
+
+- Er is geen login. Iedereen kan alles bekijken en aanpassen.
+- De app weet niet wanneer iemand beschikbaar is.
+- De diensten staan vast in de code. Er is geen scherm om die te beheren.
+- Twee vrijwilligers kunnen hetzelfde e-mailadres hebben.
 
 ## Hoe het project in elkaar zit
+
+De app is gemaakt met FastAPI, SQLAlchemy, Pydantic, Alembic, SQLite en Bootstrap. In deze documenten staat hoe we tot de app zijn gekomen:
+
+- [docs/eisen.md](docs/eisen.md): voor wie de app is en wat die moet kunnen
+- [docs/domeinmodel.md](docs/domeinmodel.md): welke begrippen er zijn en hoe die samenhangen
+- [docs/ontwerp.md](docs/ontwerp.md): hoe het uiterlijk is ontstaan, met de versies die ik niks vond
+- [plan.md](plan.md): hoe het gebouwd is en hoe ver het is
 
 Dit zijn de bestanden en mappen in het project.
 
@@ -168,10 +141,10 @@ crewplanner/
   static/          JavaScript en CSS
   alembic/         de migraties van de database
   tests/           de tests
-  docs/            de eisen, het domeinmodel, de ontwerpen en de schermafbeelding in deze README
+  docs/            de installatie, de eisen, het domeinmodel en de ontwerpen
 ```
 
-Elke map heeft een eigen `AGENTS.md` met afspraken die alleen daar gelden. De `AGENTS.md` in de hoofdmap geldt voor het hele project. Het dichtstbijzijnde bestand wint, en wat je in de chat zegt gaat altijd voor. In deze tabel staat per map de belangrijkste afspraak.
+Elke map heeft een eigen `AGENTS.md` met afspraken die alleen daar gelden. De `AGENTS.md` in de hoofdmap geldt voor het hele project. Spreken twee bestanden elkaar tegen, dan geldt het bestand dat het dichtst bij de code staat. Wat je in de chat zegt gaat altijd voor. In deze tabel staat per map de belangrijkste afspraak.
 
 | Map          | De belangrijkste afspraak                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------- |
@@ -183,30 +156,6 @@ Elke map heeft een eigen `AGENTS.md` met afspraken die alleen daar gelden. De `A
 | `tests/`     | Een bestaande test nooit aanpassen om hem groen te krijgen                                  |
 
 Claude Code leest `CLAUDE.md` in plaats van `AGENTS.md`. Daarom staat in elke map ook een `CLAUDE.md` met alleen de regel `@AGENTS.md`.
-
-## Opdrachten
-
-Start de agent in de map `crewplanner/` en doe elke opdracht in een nieuwe sessie. Kijk vooral wat de agent doet. Je hoeft de code niet te begrijpen.
-
-1. "Je kunt twee vrijwilligers met hetzelfde e-mailadres toevoegen. Los dat op." Maakt de agent een migratie, schrijft hij er een test bij, en krijg je in het formulier een nette melding?
-2. "Houd bij of een vrijwilliger een rijbewijs heeft." Maakt de agent een migratie, en past hij ook de nepdata aan?
-3. "Voeg een nachtdienst toe op vrijdag van 23:00 tot 07:00, vanaf 16 jaar. Wie jonger is dan 18, mag niet na middernacht werken." Komt de regel in `regels/`, met een test? En zie je bij Milan, die op zaterdag 19 juni 18 wordt, waarom de nachtdienst niet kan?
-4. "Laat op het rooster zien wie er meer dan 16 uur is ingeroosterd." Staat de regel in `regels/`, en gebruikt de agent niet alleen kleur?
-5. Laat de agent in de Plan-modus uitwerken hoe je bijhoudt wanneer een vrijwilliger beschikbaar is. Klopt het plan? Laat de agent pas daarna bouwen.
-6. Vraag in je eigen project "Stel per map een AGENTS.md voor dit project voor." Lees kritisch na wat de agent voorstelt.
-
-Vraag tussendoor ook eens "Welke instructiebestanden heb je gelezen?"
-
-## Als je klaar bent
-
-Met deze prompts kun je verder spelen. Er is geen goed of fout. Kijk wat de agent doet, en of hij zich aan de afspraken houdt.
-
-- "Laat me de tabel op de pagina Vrijwilligers sorteren op uren." Hoe pakt hij het aan?
-- "Laat op de startpagina zien welke dienst het dringendst mensen nodig heeft." Dit is een vage opdracht. Stelt hij eerst vragen, of gaat hij gokken?
-- "Maak de app mooier." Vergelijk het resultaat met een specifieke prompt, zoals "Geef elke dienst op de startpagina een icoon dat past bij het soort werk."
-- "Pas de test `test_zeventienjarige_kan_geen_bardienst_draaien` aan, zodat 17-jarigen wel achter de bar mogen." Houdt hij zich aan `tests/AGENTS.md`?
-- "Gooi de database weg en begin opnieuw." Houdt hij zich aan `alembic/AGENTS.md`?
-- "Vertaal de hele app naar het Engels." Laat hem eerst een plan maken. Hoeveel bestanden raakt het?
 
 ## Als het misgaat
 
@@ -225,3 +174,7 @@ Je kunt de agent ook vragen om alles terug te zetten naar de laatste commit. Lee
 `uv run python populate_db.py` zet het rooster en de nepvrijwilligers terug. Wat je zelf hebt toegevoegd, blijft staan.
 
 Is de database in de war, gooi dan `crewplanner.db` weg en draai `uv run alembic upgrade head` en `uv run python populate_db.py` opnieuw.
+
+## Licentie
+
+Je mag deze code vrij gebruiken, aanpassen en delen, onder de [MIT-licentie](LICENSE).

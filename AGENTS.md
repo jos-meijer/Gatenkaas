@@ -21,7 +21,7 @@ Elke map heeft een eigen `AGENTS.md` met de afspraken die alleen daar gelden.
 - `templates/` en `static/`: de pagina's en het JavaScript
 - `alembic/`: de migraties van de database
 - `tests/`: de tests
-- `docs/`: de eisen in `eisen.md`, de begrippen in `domeinmodel.md`, de ontwerpkeuzes in `ontwerp.md` met de proefontwerpen in `ontwerpen/`, en de schermafbeelding in de README
+- `docs/`: de installatie in `installeren.md`, de eisen in `eisen.md`, de begrippen in `domeinmodel.md`, de ontwerpkeuzes in `ontwerp.md` met de proefontwerpen in `ontwerpen/`, en de schermafbeelding in de README
 
 ## Eerst de eis
 
