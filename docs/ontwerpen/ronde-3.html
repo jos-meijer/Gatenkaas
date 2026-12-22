@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="nl" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatenkaas - ontwerp ronde 3</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Een andere app maken? Begin bij deze kleuren. */
+:root,[data-bs-theme=light]{--vlak:#fff;--achter:#eef1f5;--inkt:#15171c;--inkt-zacht:#535a67;--lijn:#c6ccd6;--actie:#0047bb;--actie-donker:#00368f;--op-actie:#fff;--aandacht:#fff3c9;--aandacht-lijn:#b98a00;--fout:#b3131b;--balk:#14296b}
+[data-bs-theme=dark]{--vlak:#1b1f27;--achter:#111419;--inkt:#eceef3;--inkt-zacht:#a9b0be;--lijn:#3d4452;--actie:#7db4ff;--actie-donker:#a6ccff;--op-actie:#0b1524;--aandacht:#3a3014;--aandacht-lijn:#d9ae35;--fout:#ff9b94;--balk:#0d1a45}
+:root,[data-bs-theme]{--bs-body-font-family:"IBM Plex Sans",system-ui,sans-serif;--bs-body-bg:var(--achter);--bs-body-color:var(--inkt);--bs-secondary-color:var(--inkt-zacht);--bs-border-color:var(--lijn);--bs-border-radius:4px;--bs-border-radius-sm:4px}
+:focus-visible{outline:3px solid var(--actie);outline-offset:2px}
+.btn-primary{--bs-btn-bg:var(--actie);--bs-btn-border-color:var(--actie);--bs-btn-color:var(--op-actie);--bs-btn-hover-bg:var(--actie-donker);--bs-btn-hover-border-color:var(--actie-donker);--bs-btn-hover-color:var(--op-actie);--bs-btn-active-bg:var(--actie-donker);--bs-btn-active-color:var(--op-actie)}
+.btn-outline-secondary{--bs-btn-color:var(--inkt);--bs-btn-border-color:var(--inkt-zacht);--bs-btn-hover-bg:var(--inkt);--bs-btn-hover-color:var(--vlak);--bs-btn-active-bg:var(--inkt);--bs-btn-active-color:var(--vlak)}
+
+.balk{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding:0 24px;background:var(--balk);color:#fff}
+.balk :focus-visible{outline-color:#fff}
+.merk{display:flex;align-items:center;gap:9px;padding:9px 0;font-size:20px;font-weight:700}
+.merk svg{width:34px;height:34px}
+.balk nav{display:flex;margin-right:auto}
+.balk nav button{padding:14px 14px 11px;border:0;border-bottom:3px solid transparent;background:none;color:#fff}
+.balk nav button:hover{border-color:#8fa0d6}
+.balk nav [aria-current]{border-color:#ffc629;font-weight:600}
+.balk .btn{--bs-btn-bg:#fff;--bs-btn-color:#14296b;--bs-btn-hover-bg:#dbe3fb;--bs-btn-hover-color:#14296b;font-weight:600}
+
+.boven{display:flex;flex-wrap:wrap;align-items:end;gap:12px 40px;padding:20px 24px 16px}
+.boven h1{margin:0;font-size:28px;font-weight:700}
+.boven .stand{flex:0 1 320px}
+.boven .progress{--bs-progress-height:10px;--bs-progress-bar-bg:var(--actie);--bs-progress-bg:var(--lijn)}
+.scherm{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;padding:0 24px 32px;align-items:start}
+
+.mensen{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:var(--vlak);border:1px solid var(--lijn);border-radius:4px}
+.mensen header{padding:12px 14px;border-bottom:1px solid var(--lijn)}
+.mensen h2{font-size:17px;font-weight:600;margin:0 0 8px}
+.mensen ul{list-style:none;margin:0;padding:0;overflow:auto}
+.mens{display:flex;border-bottom:1px solid var(--lijn)}
+.mens>button{border:0;background:none;color:inherit}
+.mens .kies{flex:1;padding:7px 6px 7px 14px;text-align:left;line-height:1.3;cursor:grab}
+.mens .kies:hover,.mens .meer:hover{background:var(--achter)}
+.mens .kies small{display:block;color:var(--inkt-zacht);font-size:14px}
+.mens .meer{padding:0 12px;border-left:1px solid var(--lijn);font-size:14px}
+.mens.gekozen{background:var(--actie);color:var(--op-actie)}
+.mens.gekozen small{color:inherit}
+.mens.gekozen button:hover{background:none}
+
+.rooster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.dag>h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--inkt);font-size:17px;font-weight:600}
+.dag>h2 span{font-weight:400;font-size:15px}
+.dienst{margin-bottom:12px;background:var(--vlak);border:1px solid var(--lijn);border-radius:4px;overflow:hidden}
+.dienst .kop{padding:10px 12px 9px}
+.dienst .kop div{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.dienst h3{margin:0;font-size:17px;font-weight:600}
+.dienst .telling{white-space:nowrap;font-weight:600}
+.dienst .eis{color:var(--inkt-zacht);font-size:15px}
+.tijd{font-variant-numeric:tabular-nums}
+.dienst ul{list-style:none;margin:0;padding:0}
+.dienst li{display:flex;align-items:center;min-height:38px;border-top:1px solid var(--lijn)}
+.dienst li>span{flex:1;padding:4px 0 4px 12px;line-height:1.25}
+.eraf{min-width:38px;min-height:38px;border:0;background:none;color:var(--inkt-zacht);font-size:19px;line-height:1}
+.eraf:hover{background:var(--achter);color:var(--inkt)}
+.vrij{flex:1;min-height:38px;padding:4px 12px;border:0;border-left:4px solid var(--aandacht-lijn);background:var(--aandacht);color:var(--inkt);text-align:left;font-weight:500}
+.vrij:hover{text-decoration:underline}
+.kanwel .vrij{background:var(--actie);border-color:var(--actie);color:var(--op-actie)}
+.kanniet{background:none}
+.kanniet .vrij{display:none}
+.waarom{margin:0;padding:8px 12px;border-top:1px solid var(--lijn);font-weight:500;font-size:15px}
+
+.offcanvas{--bs-offcanvas-width:410px;--bs-offcanvas-bg:var(--vlak);--bs-offcanvas-color:var(--inkt)}
+.offcanvas h2{font-size:22px;font-weight:700;margin:0}
+.offcanvas h3{font-size:16px;font-weight:600;margin:22px 0 4px}
+.offcanvas ul{list-style:none;margin:0;padding:0}
+.offcanvas li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--lijn)}
+.offcanvas li small{display:block;color:var(--inkt-zacht);font-size:15px}
+.letop{margin-top:16px;padding:10px 12px;border-left:4px solid var(--fout)}
+.melding{position:fixed;z-index:1080;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:4px;background:#15171c;color:#fff;border:1px solid #7b8190}
+.melding:empty{display:none}
+.melding button{border:0;background:none;color:#fff;font-weight:600;text-decoration:underline;white-space:nowrap}
+.voet{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid var(--lijn)}
+@media(max-width:1240px){.rooster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+ .scherm{grid-template-columns:minmax(0,1fr)}
+ .mensen{position:static;max-height:320px}
+ .balk nav{order:3;width:100%}.merk{margin-right:auto}
+}
+@media(max-width:560px){.rooster{grid-template-columns:minmax(0,1fr)}.balk,.boven,.scherm,.voet{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+<header class="balk">
+  <div class="merk"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="#ffe07a" d="M6 44 68 12Q86 20 90 44Z"/><path fill="#ffc629" fill-rule="evenodd" d="M6 44H90V56A9 9 0 0 0 90 74V84H6ZM51 63a11 11 0 1 0 22 0a11 11 0 1 0-22 0ZM20 62a10 10 0 1 0 20 0a10 10 0 1 0-20 0ZM37 78a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z"/></svg>Gatenkaas</div>
+  <nav aria-label="Hoofdmenu"><button aria-current="page">Rooster</button><button>Vrijwilligers</button><button>Teams</button></nav>
+  <button class="btn btn-sm">Nieuwe vrijwilliger</button>
+</header>
+<main>
+  <div class="boven" id="boven"></div>
+  <div class="scherm">
+    <section class="mensen" aria-labelledby="mensenkop">
+      <header><h2 id="mensenkop">Vrijwilligers</h2><label class="visually-hidden" for="zoek">Zoek op naam of team</label><input class="form-control form-control-sm" id="zoek" type="search" placeholder="Zoek op naam of team"></header>
+      <ul id="mensen"></ul>
+    </section>
+    <div class="rooster" id="rooster"></div>
+  </div>
+</main>
+<footer class="voet"><span>Oefenproject. Alle gegevens zijn verzonnen.</span><span><button class="btn btn-sm btn-outline-secondary" data-opnieuw>Begin opnieuw</button> <button class="btn btn-sm btn-outline-secondary" data-thema>Donker thema</button></span></footer>
+<div class="offcanvas offcanvas-end" id="zij" tabindex="-1" data-bs-scroll="true" data-bs-backdrop="false" aria-labelledby="zijkop"><div class="offcanvas-header align-items-start" id="zijboven"></div><div class="offcanvas-body pt-0" id="zijinhoud"></div></div>
+<div class="melding" id="melding" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<script>
+const DAGEN=[["Donderdag","2027-06-17"],["Vrijdag","2027-06-18"],["Zaterdag","2027-06-19"],["Zondag","2027-06-20"]];
+const DIENSTEN=[
+ ["opbouw-podium","Opbouw podium",0,9,17,3,16],["opbouw-camping","Opbouw camping",0,12,20,2,16],
+ ["kassa-vr","Kassa",1,14,22,2,16],["ehbo-vr","EHBO-post",1,18,26,2,18,1],["bar-vr","Bar",1,20,26,3,18],
+ ["info-za","Informatie",2,10,16,1,16],["kassa-za","Kassa",2,11,19,2,16],["ehbo-za","EHBO-post",2,12,24,2,18,1],["bar-za","Bar",2,16,24,3,18],
+ ["bar-zo","Bar",3,12,18,2,18],["afbouw","Afbouw",3,16,22,2,16]
+].map(([id,naam,dag,b,e,nodig,min,ehbo])=>({id,naam,dag,b,e,nodig,min,ehbo:!!ehbo}));
+const BEGINMENSEN=[
+ ["Sanne de Boer","bar","2004-11-02","ja"],["Milan Visser","bar","2009-06-19","nee"],["Fatima El Amrani","kassa","2007-03-14","nee"],["Joep Hendriks","opbouw","","onbekend"],["Lotte Mulder","informatie","1995-08-21","ja"],
+ ["Daan Kuipers","opbouw","2002-05-30","nee"],["Noor Bakker","bar","1998-12-09","onbekend"],["Emre Yilmaz","opbouw","1991-02-17","nee"],["Tess Vermeer","kassa","2010-10-05","nee"],["Ruben Smit","informatie","1985-07-11","ja"],
+ ["Aisha Bouzid","bar","2006-01-26","nee"],["Willem Postma","kassa","1963-04-08","onbekend"],["Femke Dijkstra","opbouw","2000-09-19","nee"],["Jayden Pinas","bar","2008-08-03","nee"]
+].map(([naam,team,geboren,ehbo],id)=>({id,naam,team,geboren,ehbo}));
+const BEGIN={"opbouw-podium":[5,7],"opbouw-camping":[1],"kassa-vr":[11,8],"ehbo-vr":[9],"bar-vr":[6],"info-za":[12],"kassa-za":[2],"ehbo-za":[4],"bar-za":[10,13],"bar-zo":[],"afbouw":[5,7]};
+
+let mensen=structuredClone(BEGINMENSEN),staat=structuredClone(BEGIN),persoon=null,zij=null,vorige=null,alleenVrij=false,zoekterm="";
+const el=id=>document.getElementById(id);
+const uur=u=>String(u%24).padStart(2,"0")+":00",tijd=d=>uur(d.b)+" - "+uur(d.e);
+const dienst=id=>DIENSTEN.find(d=>d.id===id);
+const vrij=d=>d.nodig-staat[d.id].length;
+const lang=d=>`${d.naam} ${DAGEN[d.dag][0].toLowerCase()}`;
+const eis=d=>`Vanaf ${d.min} jaar${d.ehbo?", met EHBO-diploma":""}`;
+const vanPersoon=p=>DIENSTEN.filter(d=>staat[d.id].includes(p.id));
+const overlapt=(x,y)=>x.dag*24+x.b<y.dag*24+y.e&&y.dag*24+y.b<x.dag*24+x.e;
+// Datums in de vorm 2027-06-18 kun je als tekst vergelijken
+const leeftijdOp=(geboren,datum)=>datum.slice(0,4)-geboren.slice(0,4)-(datum.slice(5)<geboren.slice(5)?1:0);
+// Voorwaarden van de dienst zelf. Een lege tekst betekent: voldoet
+function voorwaarde(p,d){
+ if(d.ehbo&&p.ehbo==="onbekend")return "EHBO-diploma onbekend, dat telt als nee";
+ if(d.ehbo&&p.ehbo!=="ja")return "Heeft geen EHBO-diploma";
+ if(!p.geboren)return "De geboortedatum ontbreekt";
+ const l=leeftijdOp(p.geboren,DAGEN[d.dag][1]);
+ return l<d.min?`Is dan ${l}, moet minstens ${d.min} zijn`:"";
+}
+function reden(p,d){
+ if(staat[d.id].includes(p.id))return "Staat al op deze dienst";
+ if(!vrij(d))return "De dienst is vol";
+ const v=voorwaarde(p,d);if(v)return v;
+ const botst=vanPersoon(p).find(x=>overlapt(x,d));
+ return botst?`Staat dan al bij ${lang(botst)}, ${tijd(botst)}`:"";
+}
+const bewaar=()=>{vorige={staat:structuredClone(staat),mensen:structuredClone(mensen)}};
+const meld=(tekst,terug)=>{el("melding").innerHTML=`<span>${tekst}</span>`+(terug?`<button data-terug>Ongedaan maken</button>`:"")};
+function zetOp(p,d){
+ const w=reden(p,d);if(w)return meld(`${p.naam} kan niet bij ${lang(d)}. ${w}.`);
+ bewaar();staat[d.id].push(p.id);persoon=null;meld(`${p.naam} staat op ${lang(d)}.`,true);teken();
+}
+function haalAf(p,d){bewaar();staat[d.id]=staat[d.id].filter(x=>x!==p.id);meld(`${p.naam} is van ${lang(d)} gehaald.`,true);teken()}
+
+function tekenRooster(){
+ const p=persoon===null?null:mensen[persoon];
+ el("rooster").innerHTML=DAGEN.map(([dag,datum],i)=>{
+  const alle=DIENSTEN.filter(d=>d.dag===i),open=alle.reduce((s,d)=>s+vrij(d),0),ds=alleenVrij?alle.filter(vrij):alle;
+  return `<section class="dag"><h2>${dag} ${+datum.slice(8)} juni<span>${open?`${open} vrij`:"Alles vol"}</span></h2>`+(ds.map(d=>{
+   const w=p?reden(p,d):"";
+   return `<article class="dienst ${p?w?"kanniet":"kanwel":""}" data-doel="${d.id}"><div class="kop"><div><h3>${d.naam}</h3><span class="telling">${vrij(d)?`${staat[d.id].length} van ${d.nodig}`:"Vol"}</span></div><div class="tijd">${tijd(d)}</div><div class="eis">${eis(d)}</div></div><ul>`
+   +staat[d.id].map(m=>`<li><span>${mensen[m].naam}</span><button class="eraf" data-af="${d.id}" data-p="${m}" data-f="${d.id}-${m}" aria-label="Haal ${mensen[m].naam} van ${lang(d)}" title="Haal van de dienst">&times;</button></li>`).join("")
+   +Array.from({length:vrij(d)},(_,n)=>`<li><button class="vrij" data-vrij="${d.id}" data-f="${d.id}-vrij${n}" aria-label="${p?`Zet ${p.naam} op ${lang(d)}`:`Vrije plek bij ${lang(d)}, kies iemand`}">${p?`Zet ${p.naam.split(" ")[0]} hier`:"Vrije plek"}</button></li>`).join("")
+   +`</ul>${w?`<p class="waarom">${w}</p>`:""}</article>`}).join("")||`<p>Geen vrije plekken</p>`)+`</section>`}).join("");
+}
+function tekenMensen(){
+ const z=zoekterm.toLowerCase(),lijst=mensen.filter(p=>(p.naam+" "+p.team).toLowerCase().includes(z));
+ el("mensen").innerHTML=lijst.map(p=>{const uren=vanPersoon(p).reduce((s,d)=>s+d.e-d.b,0);
+  return `<li class="mens ${persoon===p.id?"gekozen":""}"><button class="kies" draggable="true" data-mens="${p.id}" data-f="m${p.id}" aria-pressed="${persoon===p.id}">${p.naam}<small>${p.team}, ${p.geboren?uren?`${uren} uur ingeroosterd`:"nog niet ingeroosterd":"geboortedatum ontbreekt"}</small></button><button class="meer" data-wijzig="${p.id}" data-f="w${p.id}" aria-label="Wijzig ${p.naam}">Wijzig</button></li>`}).join("")||`<li class="p-3">Niemand gevonden</li>`;
+}
+function tekenBoven(){
+ const alles=DIENSTEN.reduce((s,d)=>s+d.nodig,0),open=DIENSTEN.reduce((s,d)=>s+vrij(d),0),vol=alles-open;
+ el("boven").innerHTML=`<h1>Rooster</h1><div class="stand"><div class="d-flex justify-content-between"><span>${vol} van ${alles} plekken gevuld</span><b>${open?`Nog ${open} vrij`:"Alles vol"}</b></div><div class="progress" role="progressbar" aria-label="Gevulde plekken" aria-valuenow="${vol}" aria-valuemin="0" aria-valuemax="${alles}"><div class="progress-bar" style="width:${vol/alles*100}%"></div></div></div>`
+ +(persoon===null?`<div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="alleen" data-f="alleen" ${alleenVrij?"checked":""}><label class="form-check-label" for="alleen">Alleen diensten met vrije plekken</label></div>`:`<div><b>${mensen[persoon].naam}</b>: kies een dienst <button class="btn btn-sm btn-outline-secondary ms-2" data-stop>Stoppen</button></div>`);
+}
+const sluit=`<button type="button" class="btn-close" data-dicht data-f="dicht" aria-label="Sluiten"></button>`;
+function tekenZij(){
+ if(!zij)return;
+ if(zij.dienst){
+  const d=dienst(zij.dienst),op=staat[d.id].map(i=>mensen[i]),rest=mensen.filter(p=>!op.includes(p)),kan=rest.filter(p=>!reden(p,d)),niet=rest.filter(p=>reden(p,d));
+  const uren=p=>{const u=vanPersoon(p).reduce((s,x)=>s+x.e-x.b,0);return `${p.team}, ${u?`${u} uur ingeroosterd`:"nog niet ingeroosterd"}`};
+  el("zijboven").innerHTML=`<div><h2 id="zijkop" tabindex="-1">${lang(d)}</h2><div>${tijd(d)}. ${eis(d)}.</div><div><b>${staat[d.id].length} van ${d.nodig} ingeroosterd</b></div></div>${sluit}`;
+  el("zijinhoud").innerHTML=vrij(d)?`<h3>Kan ingedeeld worden (${kan.length})</h3><ul>${kan.map(p=>`<li><div>${p.naam}<small>${uren(p)}</small></div><button class="btn btn-sm btn-primary" data-op="${d.id}" data-p="${p.id}" data-f="op${p.id}" aria-label="Rooster ${p.naam} in">Inroosteren</button></li>`).join("")||"<li>Niemand</li>"}</ul><h3>Kan niet (${niet.length})</h3><ul>${niet.map(p=>`<li><div>${p.naam}<small>${reden(p,d)}</small></div>${p.geboren&&!(d.ehbo&&p.ehbo==="onbekend")?"":`<button class="btn btn-sm btn-outline-secondary" data-wijzig="${p.id}" data-f="z${p.id}" aria-label="Vul de gegevens van ${p.naam} aan">Aanvullen</button>`}</li>`).join("")}</ul>`:`<h3>Deze dienst is vol</h3>`;
+ }else{
+  const p=mensen[zij.mens];
+  el("zijboven").innerHTML=`<div><h2 id="zijkop" tabindex="-1">${p.naam}</h2><div>Team ${p.team}</div></div>${sluit}`;
+  el("zijinhoud").innerHTML=`<form id="gegevens"><label class="form-label mt-2" for="geboren">Geboortedatum</label><input class="form-control" type="date" id="geboren" max="2027-06-17" value="${p.geboren}"><label class="form-label mt-3" for="ehbo">EHBO-diploma</label><select class="form-select" id="ehbo">${["ja","nee","onbekend"].map(x=>`<option value="${x}" ${x===p.ehbo?"selected":""}>${x[0].toUpperCase()+x.slice(1)}</option>`).join("")}</select><div class="form-text">Onbekend telt als nee.</div><div id="gevolg"></div><button class="btn btn-primary mt-3">Opslaan</button></form><h3>Diensten</h3><ul>${vanPersoon(p).map(d=>`<li><div>${lang(d)}<small>${tijd(d)}</small></div></li>`).join("")||"<li>Nog niet ingeroosterd</li>"}</ul>`;
+ }
+}
+const ingevuld=()=>({...mensen[zij.mens],geboren:el("geboren").value,ehbo:el("ehbo").value});
+const vervalt=p=>vanPersoon(p).filter(d=>voorwaarde(p,d));
+function toonGevolg(){
+ const p=ingevuld(),weg=vervalt(p);
+ el("gevolg").innerHTML=weg.length?`<div class="letop" role="alert"><b>Na opslaan komt er een plek vrij</b>${weg.map(d=>`<div>${lang(d)}: ${voorwaarde(p,d)[0].toLowerCase()+voorwaarde(p,d).slice(1)}</div>`).join("")}</div>`:"";
+}
+function teken(){
+ const f=document.activeElement?.dataset?.f;
+ tekenBoven();tekenMensen();tekenRooster();tekenZij();
+ if(f)(document.querySelector(`[data-f="${f}"]`)||(zij&&el("zijkop")))?.focus({preventScroll:true});
+}
+const paneel=()=>bootstrap.Offcanvas.getOrCreateInstance(el("zij"));
+function toon(wat){zij=wat;persoon=null;teken();paneel().show();el("zijkop").focus()}
+function kiesMens(id){persoon=id;if(zij){zij=null;paneel().hide()}teken()}
+document.addEventListener("click",ev=>{
+ const k=ev.target.closest("button");if(!k)return;const s=k.dataset;
+ if("opnieuw" in s){staat=structuredClone(BEGIN);mensen=structuredClone(BEGINMENSEN);persoon=vorige=null;el("melding").innerHTML="";teken()}
+ else if("terug" in s){if(vorige)({staat,mensen}=vorige);vorige=null;el("melding").innerHTML="";teken()}
+ else if("thema" in s){const r=document.documentElement,licht=r.dataset.bsTheme==="light";r.dataset.bsTheme=licht?"dark":"light";k.textContent=licht?"Licht thema":"Donker thema"}
+ else if("dicht" in s)paneel().hide();
+ else if("stop" in s)kiesMens(null);
+ else if(s.op)zetOp(mensen[s.p],dienst(s.op));
+ else if(s.af)haalAf(mensen[s.p],dienst(s.af));
+ else if(s.wijzig)toon({mens:+s.wijzig});
+ else if(s.mens)kiesMens(persoon===+s.mens?null:+s.mens);
+ else if(s.vrij)persoon===null?toon({dienst:s.vrij}):zetOp(mensen[persoon],dienst(s.vrij));
+});
+document.addEventListener("input",ev=>{
+ if(ev.target.id==="zoek"){zoekterm=ev.target.value;tekenMensen()}
+ if(ev.target.id==="alleen"){alleenVrij=ev.target.checked;tekenRooster()}
+ if(["geboren","ehbo"].includes(ev.target.id))toonGevolg();
+});
+document.addEventListener("submit",ev=>{
+ if(ev.target.id!=="gegevens")return;ev.preventDefault();
+ const p=ingevuld(),weg=vervalt(p);bewaar();mensen[p.id]=p;
+ weg.forEach(d=>staat[d.id]=staat[d.id].filter(x=>x!==p.id));
+ meld(weg.length?`Opgeslagen. ${p.naam} is van ${weg.map(lang).join(" en ")} gehaald.`:`De gegevens van ${p.naam} zijn opgeslagen.`,true);teken();
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&persoon!==null)kiesMens(null)});
+el("zij").addEventListener("hidden.bs.offcanvas",()=>{zij=null});
+// Tijdens het slepen verandert alleen het rooster, want de gesleepte knop moet blijven bestaan
+document.addEventListener("dragstart",ev=>{const m=ev.target.closest?.("[data-mens]");if(!m)return;persoon=+m.dataset.mens;ev.dataTransfer.setData("text/plain",m.dataset.mens);ev.dataTransfer.effectAllowed="move";setTimeout(tekenRooster)});
+document.addEventListener("dragover",ev=>{if(persoon!==null&&ev.target.closest?.("[data-doel]"))ev.preventDefault()});
+document.addEventListener("drop",ev=>{const d=ev.target.closest?.("[data-doel]");if(!d||persoon===null)return;ev.preventDefault();zetOp(mensen[persoon],dienst(d.dataset.doel))});
+document.addEventListener("dragend",()=>{persoon=null;teken()});
+teken();
+</script>
+</body>
+</html>

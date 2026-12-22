@@ -1,6 +1,10 @@
 # Eisen
 
-Dit document beschrijft wat Crewplanner moet kunnen, voor wie en waarom. Hoe het gebouwd is, staat in [plan.md](../plan.md).
+Dit document beschrijft wat Gatenkaas moet kunnen, voor wie en waarom. Hoe het gebouwd is, staat in [plan.md](../plan.md).
+
+## Waarvoor dit project bedoeld is
+
+Dit is een opzet om mee te oefenen. Je kunt de app aanpassen, uitbreiden of ombouwen tot iets heel anders. De planner hieronder is een verzonnen gebruiker. Die hebben we nodig om keuzes te kunnen maken.
 
 ## Het probleem
 
@@ -8,7 +12,7 @@ Een festival heeft voor elke dienst genoeg vrijwilligers nodig. Niet iedereen ma
 
 ## De gebruiker
 
-Crewplanner is er voor de **planner**: degene bij de organisatie die alle diensten gevuld moet krijgen. De planner werkt met alle teams en alle vrijwilligers.
+Gatenkaas is er voor de **planner**: degene bij de organisatie die alle diensten gevuld moet krijgen. De planner werkt met alle teams en alle vrijwilligers.
 
 Het doel is bereikt als de planner in één oogopslag ziet welke diensten nog mensen nodig hebben, en die meteen kan indelen.
 
@@ -34,7 +38,7 @@ Zo weet de planner waar het werk ligt.
 - **Als** de planner de startpagina opent
 - **Dan** staat er bij die dienst "1 van 3 ingeroosterd"
 
-Status: nog te bouwen
+Status: gebouwd
 
 ### E2. Een vrijwilliger inroosteren
 
@@ -46,7 +50,7 @@ Dit is het eigenlijke werk van de planner. De app bewaakt de voorwaarden, zodat 
 
 Voldoet de vrijwilliger niet, dan kan inroosteren niet en staat erbij waarom.
 
-Status: nog te bouwen
+Status: gebouwd
 
 ### E3. Een vrijwilliger van een dienst halen
 
@@ -56,7 +60,7 @@ Mensen zeggen af, en een planner vergist zich weleens.
 - **Als** de planner die van de dienst haalt
 - **Dan** is er weer een plek vrij, en blijft de vrijwilliger zelf bestaan
 
-Status: nog te bouwen
+Status: gebouwd
 
 ### E4. Een volle dienst neemt niemand meer aan
 
@@ -66,19 +70,21 @@ Te veel mensen op de ene dienst betekent te weinig op een andere.
 - **Als** de planner een derde vrijwilliger wil inroosteren
 - **Dan** kan dat niet, met als reden dat de dienst vol is
 
-Status: nog te bouwen
+Status: gebouwd
 
 ### E5. Ontbrekende gegevens aanvullen
 
 Bij "Onvoldoende informatie" moet de planner verder kunnen, zonder de vrijwilliger te verwijderen en opnieuw in te voeren.
 
-- **Gegeven** een vrijwilliger van wie de leeftijd ontbreekt
-- **Als** de planner de leeftijd invult
+- **Gegeven** een vrijwilliger van wie de geboortedatum ontbreekt
+- **Als** de planner de geboortedatum invult
 - **Dan** staat er bij elke dienst meteen of de vrijwilliger die kan draaien
 
-Zolang de leeftijd ontbreekt, kan de planner deze vrijwilliger niet inroosteren.
+Zolang de geboortedatum ontbreekt, kan de planner deze vrijwilliger niet inroosteren.
 
-Status: nog te bouwen
+Een EHBO-diploma is ja, nee of onbekend. Onbekend telt als nee.
+
+Status: gebouwd
 
 ### E6. Niemand staat op twee plekken tegelijk
 
@@ -88,17 +94,31 @@ Status: nog te bouwen
 
 Twee diensten die precies op elkaar aansluiten, mogen wel.
 
-Status: nog te bouwen
+Status: gebouwd
 
-### E7. Zien wie niet meer voldoet
+### E7. Wie niet meer voldoet, staat niet meer op de dienst
 
-Gegevens veranderen, ook nadat iemand is ingeroosterd. De app haalt niemand stilletjes van een dienst, want dan ontstaat er een gat dat de planner niet ziet.
+Gegevens worden soms verbeterd, ook nadat iemand is ingeroosterd. Op een dienst staat nooit iemand die daar niet mag staan. De planner ziet het vooraf, zodat er niet ongemerkt een gat ontstaat.
 
-- **Gegeven** een vrijwilliger van 18 die op de bardienst staat
-- **Als** de leeftijd wordt gewijzigd in 17
-- **Dan** blijft de vrijwilliger op de dienst staan, met een melding dat die niet meer voldoet en waarom
+- **Gegeven** een vrijwilliger die op de bardienst staat
+- **Als** de planner de geboortedatum verbetert, en de vrijwilliger op die dag 17 blijkt te zijn
+- **Dan** staat er vóór het opslaan van welke dienst de vrijwilliger af gaat en waarom
+- **En** is die plek na het opslaan weer vrij
 
-Status: nog te bouwen
+Status: gebouwd
+
+### E8. Het rooster automatisch vullen
+
+Met de hand elke plek vullen kost tijd. De app doet een voorstel, en de planner beslist.
+
+- **Gegeven** een rooster met vrije plekken
+- **Als** de planner op Vul automatisch klikt
+- **Dan** staat er bij elke plek die gevuld kan worden een naam, en is er nog niets opgeslagen
+- **En** staan die mensen pas op de dienst als de planner op Overnemen klikt
+
+Het voorstel houdt zich aan alle regels hierboven. De dienst met de minste keuze komt eerst, en daarna krijgt steeds degene met de minste uren een plek. Een plek waar niemand op kan, blijft leeg.
+
+Status: gebouwd
 
 ## Besluiten
 
@@ -107,13 +127,15 @@ Bij het opstellen van de eisen waren dit de keuzes. Een andere keuze had een and
 | Vraag                                                    | Besluit               | Waarom                                                                                        |
 | -------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
 | Voor wie is de app?                                      | De planner            | Die heeft het probleem. Een teamleider of vrijwilliger vraagt om andere schermen en een login |
-| Mag je iemand inroosteren van wie de leeftijd ontbreekt? | Nee, eerst aanvullen  | Anders kan er ongemerkt een minderjarige achter de bar staan                                  |
+| Mag je iemand inroosteren van wie de geboortedatum ontbreekt? | Nee, eerst aanvullen  | Anders kan er ongemerkt een minderjarige achter de bar staan                                  |
 | Mogen diensten overlappen?                               | Nee                   | Niemand kan op twee plekken tegelijk zijn                                                     |
-| Wat als iemand later niet meer voldoet?                  | Laten staan en melden | De planner beslist, niet de app                                                               |
+| Wat als iemand later niet meer voldoet?                  | Van de dienst halen, na een waarschuwing | Wie er niet mag staan, telt niet mee. De plek is dan echt vrij |
+| Vragen we de leeftijd of de geboortedatum?               | De geboortedatum      | Dan weet je precies hoe oud iemand op de dag van de dienst is                                 |
+| Mag een EHBO-diploma onbekend zijn?                      | Ja, dat telt als nee  | Zo zie je wie je het nog moet vragen, en staat er nooit iemand zonder diploma op de EHBO-post |
 
 ## Wat we bewust niet doen
 
 - **Een login.** Iedereen ziet alles. Je kunt vrijwilligers wel per team bekijken, maar niets is afgeschermd.
-- **Beschikbaarheid.** De app weet niet wanneer iemand kan. De planner vraagt dat zelf na.
+- **Beschikbaarheid.** De app weet niet wanneer iemand kan. De planner vraagt dat zelf na, ook bij een automatisch voorstel.
 - **Diensten beheren.** De lijst met diensten staat vast in de code.
 - **Diensten bij een team.** Iedereen die aan de voorwaarden voldoet, kan op elke dienst staan, uit welk team dan ook.
