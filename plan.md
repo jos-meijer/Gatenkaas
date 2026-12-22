@@ -69,6 +69,10 @@ De regels gelden in deze volgorde, en de eerste die geldt bepaalt de uitkomst:
 5. De vrijwilliger is op de dag van de dienst jonger dan de minimale leeftijd → Kan niet
 6. Anders → Kan ingedeeld worden
 
+## Inroosteren op één plek
+
+Alleen `inroosteren.py` verandert wie er op een dienst staat. Elke wijziging controleert eerst de regels en slaat dan op, en de volgende wacht zolang. Zo raakt een dienst niet te vol als er twee verzoeken tegelijk komen. Dit werkt zolang de app als één proces draait. `populate_db.py` zet de nepdata rechtstreeks klaar, zonder deze controle.
+
 ## Het rooster automatisch vullen
 
 `voorstel` in `regels/indeling.py` kiest steeds de dienst met de minste keuze, en daarvoor de vrijwilliger met de minste uren. Na Overnemen roostert de browser iedereen één voor één in via de gewone route, dus alle regels gelden opnieuw. Het is een eenvoudige aanpak: een betere verdeling kan bestaan.

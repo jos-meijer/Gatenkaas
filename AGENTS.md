@@ -17,6 +17,7 @@ Elke map heeft een eigen `AGENTS.md` met de afspraken die alleen daar gelden.
 - `schemas.py`: wat de API in- en uitgaat, met de controles op invoer en de foutmeldingen in het Nederlands
 - `populate_db.py`: zet de nepdata klaar, en laat staan wat iemand zelf heeft toegevoegd
 - `routers/`: de API onder `/api`
+- `inroosteren.py`: verandert als enige wie er op een dienst staat, en bewaakt daarbij de regels
 - `regels/`: de diensten en de regels voor het indelen
 - `templates/` en `static/`: de pagina's en het JavaScript
 - `alembic/`: de migraties van de database
