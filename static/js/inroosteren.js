@@ -157,6 +157,16 @@ async function haalAllenAf(paren) {
   await ververs();
 }
 
+async function kopieer(knop) {
+  const { kopieer: tekst, kopieermelding } = knop.dataset;
+  try {
+    await navigator.clipboard.writeText(tekst);
+    meld(kopieermelding);
+  } catch {
+    meld("Kopiëren lukt niet in deze browser.");
+  }
+}
+
 async function haalAf(dienst, vrijwilliger, tekst) {
   const { ok, data } = await verstuur(`/api/diensten/${dienst}/inroosteringen/${vrijwilliger}`, "DELETE");
   if (!ok) {
@@ -178,6 +188,10 @@ document.addEventListener("click", (event) => {
     ongedaan?.();
   } else if (knop?.matches("[data-meldingdicht]")) {
     sluitMelding();
+  }
+
+  if (knop?.dataset.kopieer) {
+    kopieer(knop);
   }
 
   const link = event.target.closest("a[data-paneel], a[data-venster]");

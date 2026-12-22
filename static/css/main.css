@@ -410,7 +410,10 @@ mark {
 
 .rooster-van .btn { justify-self: end; }
 
-.vraagt-aandacht { background: var(--aandacht); }
+.vraagt-aandacht {
+  --bs-table-bg: var(--aandacht);
+  background: var(--aandacht);
+}
 
 .werkbalk {
   display: flex;

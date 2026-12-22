@@ -47,6 +47,21 @@ class VrijwilligerResponse(VrijwilligerBase):
     id: int
 
 
+class Plaktekst(BaseModel):
+    tekst: str = Field(min_length=1, max_length=100_000)
+
+
+class PlakRij(BaseModel):
+    naam: str
+    email: str
+    fouten: list[str]
+
+
+class PlakControle(BaseModel):
+    rijen: list[PlakRij]
+    aantal_goed: int
+
+
 class TeamBase(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -139,6 +154,22 @@ def nederlandse_melding(fout: dict) -> str:
     if fout["type"] in MELDINGEN:
         return MELDINGEN[fout["type"]].format(**ctx)
     return fout["msg"]
+
+
+VELDNAMEN = {
+    "naam": "Naam",
+    "email": "E-mailadres",
+    "team": "Team",
+    "geboortedatum": "Geboortedatum",
+    "ehbo": "EHBO-diploma",
+}
+
+
+def nederlandse_foutregels(fouten: Sequence) -> list[str]:
+    return [
+        f"{VELDNAMEN[fout['loc'][0]]}: {nederlandse_melding(fout) if fout['input'] else 'Vul dit veld in.'}"
+        for fout in fouten
+    ]
 
 
 def nederlandse_foutmeldingen(fouten: Sequence[dict]) -> list[dict]:

@@ -45,7 +45,7 @@ export function wisFouten(formulier) {
   algemeen.classList.replace("alert-warning", "alert-danger");
 }
 
-function toonFouten(formulier, fout) {
+export function toonFouten(formulier, fout) {
   if (fout.detail?.bevestigen) {
     formulier.dataset.bevestigd = "true";
     formulier.querySelector("[type=submit]").textContent = "Toch opslaan";

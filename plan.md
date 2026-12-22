@@ -27,6 +27,8 @@ Alle routes staan onder `/api`.
 | PUT     | `/api/vrijwilligers/{id}`          | Vrijwilliger wijzigen. Gaat die daardoor van een dienst af, dan is `?bevestigd=true` nodig |
 | DELETE  | `/api/vrijwilligers/{id}`          | Vrijwilliger verwijderen, ook van alle diensten        |
 | GET     | `/api/vrijwilligers/{id}/diensten` | Per dienst of de vrijwilliger die kan draaien          |
+| POST    | `/api/vrijwilligers/plakken/controle` | Per geplakte rij wat er mis is. Slaat niets op      |
+| POST    | `/api/vrijwilligers/plakken`       | De goede rijen toevoegen, de rest overslaan            |
 | GET     | `/api/teams`                       | Alle teams                                             |
 | POST    | `/api/teams`                       | Team toevoegen                                         |
 | GET     | `/api/teams/{naam}`                | Eén team                                               |
@@ -80,6 +82,8 @@ Dit werkt al.
 - [x] Vrijwilligers wijzigen en verwijderen (E5 en E7)
 - [x] Vrijwilligers inroosteren en van een dienst halen (E1 t/m E4 en E6)
 - [x] Een voorstel om het rooster automatisch te vullen (E8)
+- [x] Vrijwilligers plakken uit Excel (E9), met `regels/plakken.py`
+- [x] Het eigen rooster van een vrijwilliger kopiëren als tekst (E10), met `regels/bericht.py`
 
 ## Nog open
 

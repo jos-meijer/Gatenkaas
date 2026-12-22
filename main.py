@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import models
 from database import DbSession, engine
+from regels.bericht import bericht_voor
 from regels.diensten import DIENSTEN
 from regels.indeling import (
     INGEROOSTERD,
@@ -167,6 +168,7 @@ async def vrijwilliger_pagina(request: Request, vrijwilliger_id: int, db: DbSess
             "title": vrijwilliger.naam,
             "vrijwilliger": vrijwilliger,
             "beoordelingen": beoordelingen,
+            "bericht": bericht_voor(vrijwilliger.naam, rooster.diensten_van(vrijwilliger)),
             "rooster": rooster,
             "teams": await alle_teams(db),
         },

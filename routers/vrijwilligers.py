@@ -1,14 +1,25 @@
 from fastapi import APIRouter, HTTPException, status
+from pydantic import ValidationError
 from sqlalchemy import delete, select
 
 import models
 from database import DbSession
 from regels.diensten import DIENSTEN
 from regels.indeling import KAN_INGEDEELD_WORDEN, beoordeel_voorwaarden
+from regels.plakken import lees_plaktekst
 from routers.fouten import veldfout
 from routers.rooster import huidig_rooster
-from routers.teams import team_met_naam
-from schemas import DienstBeoordeling, VrijwilligerCreate, VrijwilligerResponse, VrijwilligerUpdate
+from routers.teams import alle_teams, team_met_naam
+from schemas import (
+    DienstBeoordeling,
+    PlakControle,
+    PlakRij,
+    Plaktekst,
+    VrijwilligerCreate,
+    VrijwilligerResponse,
+    VrijwilligerUpdate,
+    nederlandse_foutregels,
+)
 
 router = APIRouter()
 
@@ -46,6 +57,50 @@ async def vrijwilliger_toevoegen(vrijwilliger: VrijwilligerCreate, db: DbSession
     await db.commit()
     await db.refresh(nieuwe_vrijwilliger)
     return nieuwe_vrijwilliger
+
+
+async def controleer_plaktekst(db: DbSession, tekst: str) -> tuple[list[PlakRij], list[VrijwilligerCreate]]:
+    try:
+        gegevens_per_rij = lees_plaktekst(tekst)
+    except ValueError as fout:
+        raise veldfout(status.HTTP_422_UNPROCESSABLE_CONTENT, "tekst", str(fout)) from fout
+    teams = {team.naam for team in await alle_teams(db)}
+    bekend = {(vrijwilliger.naam, vrijwilliger.email) for vrijwilliger in await alle_vrijwilligers(db)}
+    rijen: list[PlakRij] = []
+    goed: list[VrijwilligerCreate] = []
+    for gegevens in gegevens_per_rij:
+        fouten: list[str] = []
+        try:
+            vrijwilliger = VrijwilligerCreate.model_validate(gegevens)
+        except ValidationError as fout:
+            fouten = nederlandse_foutregels(fout.errors())
+        else:
+            if vrijwilliger.team not in teams:
+                fouten = [f"Team: {vrijwilliger.team} bestaat niet."]
+            elif (vrijwilliger.naam, vrijwilliger.email) in bekend:
+                fouten = ["Staat er al in."]
+            else:
+                bekend.add((vrijwilliger.naam, vrijwilliger.email))
+                goed.append(vrijwilliger)
+        rijen.append(PlakRij(naam=gegevens["naam"] or "", email=gegevens["email"] or "", fouten=fouten))
+    return rijen, goed
+
+
+@router.post("/plakken/controle", response_model=PlakControle)
+async def plaktekst_controleren(plaktekst: Plaktekst, db: DbSession):
+    rijen, goed = await controleer_plaktekst(db, plaktekst.tekst)
+    return PlakControle(rijen=rijen, aantal_goed=len(goed))
+
+
+@router.post("/plakken", response_model=list[VrijwilligerResponse], status_code=status.HTTP_201_CREATED)
+async def vrijwilligers_plakken(plaktekst: Plaktekst, db: DbSession):
+    _, goed = await controleer_plaktekst(db, plaktekst.tekst)
+    nieuw = [models.Vrijwilliger(**vrijwilliger.model_dump()) for vrijwilliger in goed]
+    db.add_all(nieuw)
+    await db.commit()
+    for vrijwilliger in nieuw:
+        await db.refresh(vrijwilliger)
+    return nieuw
 
 
 @router.get("/{vrijwilliger_id}", response_model=VrijwilligerResponse)

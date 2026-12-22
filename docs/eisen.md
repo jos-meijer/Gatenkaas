@@ -120,6 +120,29 @@ Het voorstel houdt zich aan alle regels hierboven. De dienst met de minste keuze
 
 Status: gebouwd
 
+### E9. Vrijwilligers plakken uit Excel
+
+Wie nu in Excel werkt, wil niet iedereen opnieuw intypen. De planner ziet eerst wat er gebeurt, zodat er geen halve lijst in de app komt.
+
+- **Gegeven** tien rijen uit Excel, waarvan er bij één het e-mailadres ontbreekt
+- **Als** de planner die rijen in de app plakt
+- **Dan** staat bij die ene rij wat er mis is, en is er nog niets opgeslagen
+- **En** kan de planner de andere negen toevoegen
+
+De kolommen zijn naam, e-mailadres, team, geboortedatum en EHBO-diploma. Staan er kolomnamen boven, dan maakt de volgorde niet uit. Wie met dezelfde naam en hetzelfde e-mailadres al in de app staat, wordt overgeslagen.
+
+Status: gebouwd
+
+### E10. Iemand het eigen rooster sturen
+
+Vrijwilligers hoeven zo geen app te installeren. De planner stuurt het rooster via de groepsapp of de mail.
+
+- **Gegeven** een vrijwilliger die op twee diensten staat
+- **Als** de planner op Kopieer rooster klikt
+- **Dan** is er een tekst gekopieerd met de dagen, tijden en namen van die twee diensten
+
+Status: gebouwd
+
 ## Besluiten
 
 Bij het opstellen van de eisen waren dit de keuzes. Een andere keuze had een andere app opgeleverd.
