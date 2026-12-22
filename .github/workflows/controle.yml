@@ -32,6 +32,9 @@ jobs:
       - name: Types controleren
         run: uv run ty check
 
+      - name: Testbrowser installeren
+        run: uv run playwright install --with-deps --only-shell chromium
+
       - name: Tests draaien
         run: uv run pytest -q
 

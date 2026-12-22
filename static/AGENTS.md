@@ -9,6 +9,7 @@
 - JavaScript is er voor formulieren, modals, het thema en het inroosteren. Roep alleen de eigen API onder `/api` aan.
 - Wie er kan en waarom niet, bepaalt de API. Zet die regels nooit in JavaScript, en vergelijk geen schermteksten zoals "Kan ingedeeld worden". Gebruik `kan` uit het antwoord van de API.
 - Gebruik `ververs` uit `js/inroosteren.js` na een wijziging. Bouw geen opmaak na in JavaScript.
+- Verander je wat er gebeurt bij klikken of slepen, kijk dan of `tests/test_browser.py` echt draait en niet wordt overgeslagen.
 - Alles wat met slepen kan, kan ook met klikken en met het toetsenbord.
 - Verstuur een formulier met `verstuurFormulier` uit `js/utils.js`. Fouten van de API komen dan vanzelf bij het juiste veld.
 - Zet tekst op de pagina met `textContent`, nooit met `innerHTML`.
