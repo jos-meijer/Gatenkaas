@@ -119,6 +119,12 @@ async def diensten_beoordelen(vrijwilliger_id: int, db: DbSession):
     vrijwilliger = await vrijwilliger_of_404(db, vrijwilliger_id)
     rooster = await huidig_rooster(db)
     return [
-        DienstBeoordeling(dienst_id=dienst.id, dienst=dienst.naam, uitkomst=uitkomst, reden=reden)
-        for dienst, uitkomst, reden in rooster.beoordelingen_van(vrijwilliger)
+        DienstBeoordeling(
+            dienst_id=dienst.id,
+            dienst=dienst.naam,
+            kan=beoordeling.kan,
+            uitkomst=beoordeling.uitkomst,
+            reden=beoordeling.reden,
+        )
+        for dienst, beoordeling in rooster.beoordelingen_van(vrijwilliger)
     ]

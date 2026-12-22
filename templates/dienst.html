@@ -26,7 +26,7 @@
                                 {{ velden.afhaalknop(vrijwilliger, dienst) }}
                             {% elif uitkomst == KAN_INGEDEELD_WORDEN %}
                                 {{ velden.inroosterknop(vrijwilliger, dienst) }}
-                            {% elif uitkomst == ONVOLDOENDE_INFORMATIE or (dienst.ehbo_nodig and vrijwilliger.ehbo == "onbekend") %}
+                            {% elif resultaat.aan_te_vullen %}
                                 <a class="btn btn-outline-secondary btn-sm flex-shrink-0" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster>Aanvullen<span class="visually-hidden"> van {{ vrijwilliger.naam }}</span></a>
                             {% endif %}
                         </div>

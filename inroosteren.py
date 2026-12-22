@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from models import Inroostering, Vrijwilliger
 from regels.diensten import Dienst
-from regels.indeling import KAN_INGEDEELD_WORDEN, beoordeel_voorwaarden
+from regels.indeling import beoordeel_voorwaarden
 from routers.rooster import huidig_rooster
 
 # Wijzigingen gaan één voor één. Anders zien twee verzoeken dezelfde vrije plek, en raakt een dienst te vol.
@@ -41,9 +41,9 @@ async def vrijwilliger_met_id(db: AsyncSession, vrijwilliger_id: int) -> Vrijwil
 async def zet_op_dienst(db: AsyncSession, dienst: Dienst, vrijwilliger_id: int) -> Vrijwilliger:
     async with slot:
         vrijwilliger = await vrijwilliger_met_id(db, vrijwilliger_id)
-        uitkomst, reden = (await huidig_rooster(db)).beoordeel(vrijwilliger, dienst)
-        if uitkomst != KAN_INGEDEELD_WORDEN:
-            raise KanNiet(f"{vrijwilliger.naam} kan niet op {dienst.naam}. {reden}.")
+        beoordeling = (await huidig_rooster(db)).beoordeel(vrijwilliger, dienst)
+        if not beoordeling.kan:
+            raise KanNiet(f"{vrijwilliger.naam} kan niet op {dienst.naam}. {beoordeling.reden}.")
         db.add(Inroostering(dienst_id=dienst.id, vrijwilliger_id=vrijwilliger.id))
         await db.commit()
         return vrijwilliger
@@ -71,9 +71,9 @@ async def wijzig_vrijwilliger(
         gewijzigd = Vrijwilliger(**gegevens)
         vervalt: dict[Dienst, str] = {}
         for dienst in (await huidig_rooster(db)).diensten_van(vrijwilliger):
-            uitkomst, reden = beoordeel_voorwaarden(gewijzigd, dienst)
-            if uitkomst != KAN_INGEDEELD_WORDEN:
-                vervalt[dienst] = reden
+            beoordeling = beoordeel_voorwaarden(gewijzigd, dienst)
+            if not beoordeling.kan:
+                vervalt[dienst] = beoordeling.reden
         if vervalt and not bevestigd:
             diensten = " ".join(f"{dienst.naam}: {reden}." for dienst, reden in vervalt.items())
             raise BevestigingNodig(

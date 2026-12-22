@@ -7,7 +7,7 @@
 - Ga naar een andere pagina met `Turbo.visit(...)`, en niet met `window.location`.
 - Bewegingen staan in `js/animatie.js`, en staan uit voor wie dat in het systeem heeft ingesteld.
 - JavaScript is er voor formulieren, modals, het thema en het inroosteren. Roep alleen de eigen API onder `/api` aan.
-- Wie er kan en waarom niet, bepaalt de API. Zet die regels nooit in JavaScript.
+- Wie er kan en waarom niet, bepaalt de API. Zet die regels nooit in JavaScript, en vergelijk geen schermteksten zoals "Kan ingedeeld worden". Gebruik `kan` uit het antwoord van de API.
 - Gebruik `ververs` uit `js/inroosteren.js` na een wijziging. Bouw geen opmaak na in JavaScript.
 - Alles wat met slepen kan, kan ook met klikken en met het toetsenbord.
 - Verstuur een formulier met `verstuurFormulier` uit `js/utils.js`. Fouten van de API komen dan vanzelf bij het juiste veld.

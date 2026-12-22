@@ -97,6 +97,7 @@ class DienstResponse(BaseModel):
 class DienstBeoordeling(BaseModel):
     dienst_id: str
     dienst: str
+    kan: bool
     uitkomst: str
     reden: str
 

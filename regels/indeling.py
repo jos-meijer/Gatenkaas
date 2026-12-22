@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, NamedTuple, TypedDict
 
 from regels.diensten import DIENSTEN, Dienst, op_volgorde, overlapt
 
@@ -24,10 +24,22 @@ REGELS: list[str] = [
 ]
 
 
+class Beoordeling(NamedTuple):
+    """Of iemand op een dienst kan. De uitkomst en de reden zijn teksten voor op het scherm."""
+
+    uitkomst: str
+    reden: str
+
+    @property
+    def kan(self) -> bool:
+        return self.uitkomst == KAN_INGEDEELD_WORDEN
+
+
 class IndelingRegel(TypedDict):
     vrijwilliger: Vrijwilliger
     uitkomst: str
     reden: str
+    aan_te_vullen: bool
 
 
 class DienstStand(TypedDict):
@@ -42,27 +54,33 @@ def leeftijd_op(geboortedatum: date, datum: date) -> int:
     return datum.year - geboortedatum.year - nog_niet_jarig
 
 
-def beoordeel_voorwaarden(vrijwilliger: Vrijwilliger, dienst: Dienst) -> tuple[str, str]:
-    if dienst.ehbo_nodig and vrijwilliger.ehbo == "onbekend":
-        return KAN_NIET, "Onbekend of er een EHBO-diploma is, en dat telt als nee"
+def ehbo_ontbreekt(vrijwilliger: Vrijwilliger, dienst: Dienst) -> bool:
+    return dienst.ehbo_nodig and vrijwilliger.ehbo == "onbekend"
+
+
+def beoordeel_voorwaarden(vrijwilliger: Vrijwilliger, dienst: Dienst) -> Beoordeling:
+    if ehbo_ontbreekt(vrijwilliger, dienst):
+        return Beoordeling(KAN_NIET, "Onbekend of er een EHBO-diploma is, en dat telt als nee")
     if dienst.ehbo_nodig and vrijwilliger.ehbo != "ja":
-        return KAN_NIET, "Voor deze dienst heb je een EHBO-diploma nodig"
+        return Beoordeling(KAN_NIET, "Voor deze dienst heb je een EHBO-diploma nodig")
     if vrijwilliger.geboortedatum is None:
-        return ONVOLDOENDE_INFORMATIE, "De geboortedatum ontbreekt"
+        return Beoordeling(ONVOLDOENDE_INFORMATIE, "De geboortedatum ontbreekt")
     leeftijd = leeftijd_op(vrijwilliger.geboortedatum, dienst.datum)
     if leeftijd < dienst.minimale_leeftijd:
-        return KAN_NIET, f"Is dan {leeftijd}. Voor deze dienst moet je minstens {dienst.minimale_leeftijd} zijn"
-    return KAN_INGEDEELD_WORDEN, "De vrijwilliger voldoet aan alle voorwaarden"
+        return Beoordeling(
+            KAN_NIET, f"Is dan {leeftijd}. Voor deze dienst moet je minstens {dienst.minimale_leeftijd} zijn"
+        )
+    return Beoordeling(KAN_INGEDEELD_WORDEN, "De vrijwilliger voldoet aan alle voorwaarden")
 
 
 def beoordeel(
     vrijwilliger: Vrijwilliger, dienst: Dienst, bezet: int = 0, eigen_diensten: Sequence[Dienst] = ()
-) -> tuple[str, str]:
+) -> Beoordeling:
     if bezet >= dienst.aantal_nodig:
-        return KAN_NIET, "De dienst is al vol"
+        return Beoordeling(KAN_NIET, "De dienst is al vol")
     for eigen_dienst in eigen_diensten:
         if overlapt(eigen_dienst, dienst):
-            return KAN_NIET, f"Staat dan al op {eigen_dienst.naam}, {eigen_dienst.tijd}"
+            return Beoordeling(KAN_NIET, f"Staat dan al op {eigen_dienst.naam}, {eigen_dienst.tijd}")
     return beoordeel_voorwaarden(vrijwilliger, dienst)
 
 
@@ -112,13 +130,13 @@ class Rooster:
     def uren_van(self, vrijwilliger: Vrijwilliger) -> int:
         return sum(dienst.uren for dienst in self.diensten_van(vrijwilliger))
 
-    def beoordeel(self, vrijwilliger: Vrijwilliger, dienst: Dienst) -> tuple[str, str]:
+    def beoordeel(self, vrijwilliger: Vrijwilliger, dienst: Dienst) -> Beoordeling:
         if vrijwilliger.id in self.plekken.get(dienst.id, []):
-            return INGEROOSTERD, "Staat op deze dienst"
+            return Beoordeling(INGEROOSTERD, "Staat op deze dienst")
         return beoordeel(vrijwilliger, dienst, self.bezet(dienst), self.diensten_van(vrijwilliger))
 
-    def beoordelingen_van(self, vrijwilliger: Vrijwilliger) -> list[tuple[Dienst, str, str]]:
-        return [(dienst, *self.beoordeel(vrijwilliger, dienst)) for dienst in DIENSTEN]
+    def beoordelingen_van(self, vrijwilliger: Vrijwilliger) -> list[tuple[Dienst, Beoordeling]]:
+        return [(dienst, self.beoordeel(vrijwilliger, dienst)) for dienst in DIENSTEN]
 
     def indeling_voor(self, dienst: Dienst) -> list[IndelingRegel]:
         return indeling(dienst, self.vrijwilligers, self)
@@ -128,7 +146,10 @@ def indeling(dienst: Dienst, vrijwilligers: Sequence[Vrijwilliger], rooster: Roo
     resultaten: list[IndelingRegel] = []
     for vrijwilliger in vrijwilligers:
         uitkomst, reden = rooster.beoordeel(vrijwilliger, dienst)
-        resultaten.append({"vrijwilliger": vrijwilliger, "uitkomst": uitkomst, "reden": reden})
+        aan_te_vullen = uitkomst == ONVOLDOENDE_INFORMATIE or ehbo_ontbreekt(vrijwilliger, dienst)
+        resultaten.append(
+            {"vrijwilliger": vrijwilliger, "uitkomst": uitkomst, "reden": reden, "aan_te_vullen": aan_te_vullen}
+        )
     return resultaten
 
 
@@ -153,9 +174,7 @@ def voorstel(rooster: Rooster) -> list[tuple[Dienst, Vrijwilliger]]:
         opties: list[tuple[int, Dienst, list[Vrijwilliger]]] = []
         for dienst in DIENSTEN:
             kandidaten = [
-                vrijwilliger
-                for vrijwilliger in concept.vrijwilligers
-                if concept.beoordeel(vrijwilliger, dienst)[0] == KAN_INGEDEELD_WORDEN
+                vrijwilliger for vrijwilliger in concept.vrijwilligers if concept.beoordeel(vrijwilliger, dienst).kan
             ]
             if kandidaten:
                 opties.append((len(kandidaten) - concept.vrij(dienst), dienst, kandidaten))

@@ -1,6 +1,5 @@
 import { meld, roosterAllenIn, roosterIn, sluitMelding, sluitVenster } from "./inroosteren.js";
 
-const KAN = "Kan ingedeeld worden";
 const WEERGAVE = "gatenkaas-weergave";
 let keuze = null;
 let zoeken = null;
@@ -59,8 +58,8 @@ async function toonKeuze() {
 
 function toonBeoordeling(dienst) {
   const beoordeling = gekozen?.beoordelingen.find(({ dienst_id }) => dienst_id === dienst.dataset.dienst);
-  const kan = beoordeling?.uitkomst === KAN;
-  dienst.classList.toggle("kan-wel", Boolean(beoordeling) && kan);
+  const kan = Boolean(beoordeling?.kan);
+  dienst.classList.toggle("kan-wel", kan);
   dienst.classList.toggle("kan-niet", Boolean(beoordeling) && !kan);
   const reden = dienst.querySelector(".dienst-reden");
   if (reden) {
