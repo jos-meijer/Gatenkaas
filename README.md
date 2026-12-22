@@ -4,7 +4,7 @@ Gatenkaas is een rooster voor de vrijwilligers van een festival. Je ziet per dag
 
 Je vrijwilligers haal je uit een Excel-bestand. Is het rooster klaar, dan stuur je iedereen via WhatsApp een link met de eigen diensten. Niemand hoeft daar een app voor te installeren of een account voor te maken.
 
-Ik heb Gatenkaas samen met een AI-agent gebouwd voor mijn les over vibe coden. Ik wil ermee laten zien dat je zelf een app kunt maken als je er een nodig hebt, ook als je geen programmeur bent. Dat ben ik zelf ook niet.
+Ik heb Gatenkaas samen met een AI-agent gebouwd voor mijn les over vibe coden. Ik wil ermee laten zien dat je zelf een app kunt maken als je er een nodig hebt, ook als je geen programmeur bent.
 
 Je mag alles hieruit gebruiken, aanpassen en ombouwen.
 
