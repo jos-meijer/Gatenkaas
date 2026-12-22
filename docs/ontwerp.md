@@ -125,7 +125,7 @@ De kleuren staan bovenaan `static/css/main.css`, voor het lichte en het donkere 
 | `--inkt` en `--inkt-zacht` | Tekst, en tekst die minder belangrijk is |
 | `--lijn` | Lijnen tussen onderdelen |
 
-Het lettertype is Schibsted Grotesk, en de pictogrammen zijn Bootstrap Icons. Het logo staat in `static/logo.svg`.
+Het lettertype is Schibsted Grotesk, en de pictogrammen zijn Bootstrap Icons. Het logo staat in `static/logo.svg`. De banners bovenaan de README staan in `docs/logo-licht.svg` en `docs/logo-donker.svg`.
 
 ## Zelf testen
 

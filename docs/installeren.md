@@ -124,3 +124,21 @@ In deze tabel staan de problemen die het vaakst voorkomen, met wat je dan doet.
 | `no such table` op een pagina                            | Draai `uv run alembic upgrade head` en ververs de pagina                                                                             |
 | De pagina verandert niet na een wijziging                | Kijk of de terminal met `fastapi dev` nog draait. Werk je in WSL, controleer dan of het project in `~` staat en niet onder `/mnt/c/` |
 | Een andere foutmelding                                   | Plak de foutmelding in OpenCode en vraag wat er mis is                                                                               |
+
+## Als het misgaat
+
+Met deze commando's zet je de wijzigingen van de agent terug.
+
+```bash
+git status
+git restore .
+git clean -fd
+```
+
+`git status` laat zien wat er veranderd is. `git restore .` zet gewijzigde bestanden terug naar de laatste commit. `git clean -fd` haalt nieuwe bestanden weg die de agent heeft gemaakt. Wat je zo weggooit, is definitief weg. Met `git clean -n` zie je eerst wat er zou verdwijnen.
+
+Je kunt de agent ook vragen om alles terug te zetten naar de laatste commit. Lees dan wel eerst wat hij gaat doen.
+
+`uv run python populate_db.py` zet het rooster en de nepvrijwilligers terug. Wat je zelf hebt toegevoegd, blijft staan.
+
+Is de database in de war, gooi dan `crewplanner.db` weg en draai `uv run alembic upgrade head` en `uv run python populate_db.py` opnieuw.
