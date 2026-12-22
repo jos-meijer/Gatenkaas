@@ -22,4 +22,4 @@ Schrijf hier eerst zelf op wat je wilt, waarom je het wilt en wanneer het goed i
 
 ## Je eigen idee
 
-Bedenk welke app je zelf mist op je werk, op school of bij je club. Schrijf in een paar zinnen op wat er nu misgaat en voor wie. Geef dat aan de agent met deze vraag erbij: "Stel me vragen tot je dit begrijpt, en schrijf dan de eisen op. Bouw nog niets."
+Bedenk welke app je zelf mist op je werk, op school of bij je club. In [zelf-bouwen.md](zelf-bouwen.md) staat hoe je daar stap voor stap een app van maakt, met teksten die je kunt overnemen in de chat.

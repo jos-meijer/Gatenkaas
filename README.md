@@ -43,7 +43,7 @@ Open daarna http://127.0.0.1:8000 en probeer dit eens:
 - Klik op "Vul automatisch" en daarna op "Overnemen".
 - Klik op het potlood bij Daan en dan op "Genereer link". Open de link, en je ziet wat Daan op de telefoon ziet. Hoe je die link [overal laat werken](docs/installeren.md#de-link-voor-vrijwilligers-overal-laten-werken), staat bij de installatie.
 
-Wil je er zelf mee verder bouwen, begin dan met de [opdrachten](docs/opdrachten.md). Gaat er iets stuk, dan [zet je het terug](docs/installeren.md#als-het-misgaat).
+Wil je er zelf mee verder bouwen, begin dan met de [opdrachten](docs/opdrachten.md). Heb je al een eigen idee, volg dan [deze stappen](docs/zelf-bouwen.md). Gaat er iets stuk, dan [zet je het terug](docs/installeren.md#als-het-misgaat).
 
 ## Zomaar of onderbouwd vibe coden
 
