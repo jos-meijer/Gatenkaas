@@ -13,6 +13,7 @@
             <button type="button" data-weergave="dagen" aria-pressed="true">Dagen</button>
             <button type="button" data-weergave="tijdlijn" aria-pressed="false">Tijdlijn</button>
         </div>
+        <a class="btn btn-outline-secondary" href="{{ url_for('rooster_exporteren') }}" download>{{ velden.icoon("download") }} Exporteer rooster</a>
         <div data-ververs="vullen">
             {% if vrij %}<button class="btn btn-primary" type="button" data-voorstel data-focus="voorstel">{{ velden.icoon("magic") }} Vul automatisch</button>{% endif %}
         </div>

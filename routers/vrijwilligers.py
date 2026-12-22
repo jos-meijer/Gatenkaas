@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, UploadFile, status
 from pydantic import ValidationError
 from sqlalchemy import delete, select
 
@@ -6,15 +6,14 @@ import models
 from database import DbSession
 from regels.diensten import DIENSTEN
 from regels.indeling import KAN_INGEDEELD_WORDEN, beoordeel_voorwaarden
-from regels.plakken import lees_plaktekst
+from regels.uploaden import lees_bestand
 from routers.fouten import veldfout
 from routers.rooster import huidig_rooster
 from routers.teams import alle_teams, team_met_naam
 from schemas import (
     DienstBeoordeling,
-    PlakControle,
-    PlakRij,
-    Plaktekst,
+    UploadControle,
+    UploadRij,
     VrijwilligerCreate,
     VrijwilligerResponse,
     VrijwilligerUpdate,
@@ -22,6 +21,8 @@ from schemas import (
 )
 
 router = APIRouter()
+
+MAX_BESTANDSGROOTTE = 2_000_000
 
 
 async def vrijwilliger_of_404(db: DbSession, vrijwilliger_id: int) -> models.Vrijwilliger:
@@ -59,14 +60,16 @@ async def vrijwilliger_toevoegen(vrijwilliger: VrijwilligerCreate, db: DbSession
     return nieuwe_vrijwilliger
 
 
-async def controleer_plaktekst(db: DbSession, tekst: str) -> tuple[list[PlakRij], list[VrijwilligerCreate]]:
+async def controleer_bestand(db: DbSession, bestand: UploadFile) -> tuple[list[UploadRij], list[VrijwilligerCreate]]:
     try:
-        gegevens_per_rij = lees_plaktekst(tekst)
+        if (bestand.size or 0) > MAX_BESTANDSGROOTTE:
+            raise ValueError("Dit bestand is te groot. Het mag hooguit 2 MB zijn.")
+        gegevens_per_rij = lees_bestand(bestand.filename or "", await bestand.read())
     except ValueError as fout:
-        raise veldfout(status.HTTP_422_UNPROCESSABLE_CONTENT, "tekst", str(fout)) from fout
+        raise veldfout(status.HTTP_422_UNPROCESSABLE_CONTENT, "bestand", str(fout)) from fout
     teams = {team.naam for team in await alle_teams(db)}
     bekend = {(vrijwilliger.naam, vrijwilliger.email) for vrijwilliger in await alle_vrijwilligers(db)}
-    rijen: list[PlakRij] = []
+    rijen: list[UploadRij] = []
     goed: list[VrijwilligerCreate] = []
     for gegevens in gegevens_per_rij:
         fouten: list[str] = []
@@ -82,19 +85,19 @@ async def controleer_plaktekst(db: DbSession, tekst: str) -> tuple[list[PlakRij]
             else:
                 bekend.add((vrijwilliger.naam, vrijwilliger.email))
                 goed.append(vrijwilliger)
-        rijen.append(PlakRij(naam=gegevens["naam"] or "", email=gegevens["email"] or "", fouten=fouten))
+        rijen.append(UploadRij(naam=gegevens["naam"] or "", email=gegevens["email"] or "", fouten=fouten))
     return rijen, goed
 
 
-@router.post("/plakken/controle", response_model=PlakControle)
-async def plaktekst_controleren(plaktekst: Plaktekst, db: DbSession):
-    rijen, goed = await controleer_plaktekst(db, plaktekst.tekst)
-    return PlakControle(rijen=rijen, aantal_goed=len(goed))
+@router.post("/uploaden/controle", response_model=UploadControle)
+async def bestand_controleren(bestand: UploadFile, db: DbSession):
+    rijen, goed = await controleer_bestand(db, bestand)
+    return UploadControle(rijen=rijen, aantal_goed=len(goed))
 
 
-@router.post("/plakken", response_model=list[VrijwilligerResponse], status_code=status.HTTP_201_CREATED)
-async def vrijwilligers_plakken(plaktekst: Plaktekst, db: DbSession):
-    _, goed = await controleer_plaktekst(db, plaktekst.tekst)
+@router.post("/uploaden", response_model=list[VrijwilligerResponse], status_code=status.HTTP_201_CREATED)
+async def vrijwilligers_uploaden(bestand: UploadFile, db: DbSession):
+    _, goed = await controleer_bestand(db, bestand)
     nieuw = [models.Vrijwilliger(**vrijwilliger.model_dump()) for vrijwilliger in goed]
     db.add_all(nieuw)
     await db.commit()

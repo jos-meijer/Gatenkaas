@@ -47,18 +47,14 @@ class VrijwilligerResponse(VrijwilligerBase):
     id: int
 
 
-class Plaktekst(BaseModel):
-    tekst: str = Field(min_length=1, max_length=100_000)
-
-
-class PlakRij(BaseModel):
+class UploadRij(BaseModel):
     naam: str
     email: str
     fouten: list[str]
 
 
-class PlakControle(BaseModel):
-    rijen: list[PlakRij]
+class UploadControle(BaseModel):
+    rijen: list[UploadRij]
     aantal_goed: int
 
 

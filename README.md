@@ -78,8 +78,10 @@ Probeer dit eens in de app:
 - Klik op Milan. Je ziet dan bij elke dienst of Milan kan, en anders waarom niet.
 - Vul bij Joep de geboortedatum in. Daarna kun je Joep inroosteren.
 - Klik op "Vul automatisch" en daarna op "Overnemen".
-- Ga naar Vrijwilligers, klik op "Plakken uit Excel" en plak een paar rijen met verzonnen mensen.
+- Zet een paar verzonnen mensen in Excel. Ga naar Vrijwilligers, klik op "Lijst uploaden" en kies je bestand.
+- Klik op "Exporteer rooster" en open het bestand in Excel.
 - Klik op het potlood bij Daan en dan op "Kopieer rooster". Plak de tekst in een bericht. Zo krijgt Daan het rooster zonder een app te installeren.
+- Klik bij Daan op "Genereer link" en open de link. Je ziet dan wat Daan op de telefoon ziet. Hoe je die link overal laat werken, staat in [docs/installeren.md](docs/installeren.md#de-link-voor-vrijwilligers-overal-laten-werken).
 
 ## Opdrachten
 
@@ -111,7 +113,7 @@ Bedenk welke app je zelf mist op je werk, op school of bij je club. Schrijf in e
 
 Dit is een prototype, dus deze dingen ontbreken met opzet:
 
-- Er is geen login. Iedereen kan alles bekijken en aanpassen.
+- Er is geen login. Iedereen die de app kan openen, kan alles bekijken en aanpassen. Een vrijwilliger krijgt alleen een link met de eigen diensten.
 - De app weet niet wanneer iemand beschikbaar is.
 - De diensten staan vast in de code. Er is geen scherm om die te beheren.
 - Twee vrijwilligers kunnen hetzelfde e-mailadres hebben.
@@ -141,7 +143,7 @@ crewplanner/
   static/          JavaScript en CSS
   alembic/         de migraties van de database
   tests/           de tests
-  docs/            de installatie, de eisen, het domeinmodel en de ontwerpen
+  docs/            de installatie, de eisen, het domeinmodel, de ontwerpen en de pagina voor vrijwilligers
 ```
 
 Elke map heeft een eigen `AGENTS.md` met afspraken die alleen daar gelden. De `AGENTS.md` in de hoofdmap geldt voor het hele project. Spreken twee bestanden elkaar tegen, dan geldt het bestand dat het dichtst bij de code staat. Wat je in de chat zegt gaat altijd voor. In deze tabel staat per map de belangrijkste afspraak.

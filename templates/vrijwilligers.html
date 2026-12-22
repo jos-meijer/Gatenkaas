@@ -12,7 +12,7 @@
                 {% for team in teams %}<option value="{{ team.naam }}">{{ team.naam | capitalize }}</option>{% endfor %}
             </select>
         {% endif %}
-        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#plakModal">{{ velden.icoon("clipboard") }} Plakken uit Excel</button>
+        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal">{{ velden.icoon("upload") }} Lijst uploaden</button>
     </div>
     {% if vrijwilligers %}
         <div class="vak table-responsive">
@@ -42,32 +42,32 @@
             <p class="p-3 mb-0" id="nietsGevonden" role="status" hidden>Niemand gevonden. Pas je zoekopdracht of het team aan.</p>
         </div>
     {% else %}
-        <p>Er zijn nog geen vrijwilligers. Voeg er een toe met de knop Nieuwe vrijwilliger, of plak een lijst uit Excel.</p>
+        <p>Er zijn nog geen vrijwilligers. Voeg er een toe met de knop Nieuwe vrijwilliger, of upload een lijst uit Excel.</p>
     {% endif %}
 
-    <div class="modal fade" id="plakModal" tabindex="-1" aria-labelledby="plakLabel" aria-hidden="true">
+    <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-            <form class="modal-content" id="plakForm" method="post" novalidate>
+            <form class="modal-content" id="uploadForm" method="post" novalidate>
                 <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="plakLabel">Plakken uit Excel</h2>
+                    <h2 class="modal-title fs-5" id="uploadLabel">Lijst uploaden</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
                 </div>
                 <div class="modal-body">
                     <div class="alert alert-danger d-none" role="alert" data-formulierfout></div>
                     <div class="mb-3">
-                        <label for="plakTekst" class="form-label">Kopieer de rijen in Excel en plak ze hier</label>
-                        <textarea class="form-control" id="plakTekst" name="tekst" rows="4" aria-describedby="plakUitleg"></textarea>
+                        <label for="uploadBestand" class="form-label">Kies een Excel- of csv-bestand</label>
+                        <input class="form-control" type="file" id="uploadBestand" name="bestand" accept=".xlsx,.csv" aria-describedby="uploadUitleg">
                         <div class="invalid-feedback"></div>
-                        <div class="form-text" id="plakUitleg">De kolommen zijn naam, e-mailadres, team, geboortedatum en EHBO-diploma. De laatste twee mogen leeg zijn.</div>
+                        <div class="form-text" id="uploadUitleg">De kolommen zijn naam, e-mailadres, team, geboortedatum en EHBO-diploma. De laatste twee mogen leeg zijn. Bij Excel telt het eerste tabblad.</div>
                     </div>
-                    <div id="plakResultaat" hidden>
+                    <div id="uploadResultaat" hidden>
                         <p class="fw-semibold mb-2" role="status" data-samenvatting></p>
                         <table class="table table-sm mb-0">
                             <thead><tr><th scope="col">Naam</th><th scope="col">E-mailadres</th><th scope="col">Controle</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                    <template id="plakRij"><tr><td data-naam></td><td class="text-break" data-email></td><td><span data-uitkomst></span></td></tr></template>
+                    <template id="uploadRij"><tr><td data-naam></td><td class="text-break" data-email></td><td><span data-uitkomst></span></td></tr></template>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuleren</button>
@@ -78,6 +78,6 @@
     </div>
 {% endblock content %}
 {% block scripts %}
-    <script type="module" src="{{ statisch('js/plakken.js') }}"></script>
+    <script type="module" src="{{ statisch('js/uploaden.js') }}"></script>
     {% if vrijwilligers %}<script type="module" src="{{ statisch('js/vrijwilligers.js') }}"></script>{% endif %}
 {% endblock scripts %}

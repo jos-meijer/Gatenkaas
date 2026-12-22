@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, status
@@ -12,8 +13,9 @@ from sqlalchemy import select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import models
+from config import settings
 from database import DbSession, engine
-from regels.bericht import bericht_voor
+from regels.bericht import bericht_voor, link_voor
 from regels.diensten import DIENSTEN
 from regels.indeling import (
     INGEROOSTERD,
@@ -41,6 +43,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Gatenkaas", lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/mijn-diensten", StaticFiles(directory="docs/mijn-diensten", html=True), name="mijn_diensten")
 
 
 def statisch(pad: str) -> str:
@@ -160,6 +163,7 @@ async def vrijwilligers_pagina(request: Request, db: DbSession):
 async def vrijwilliger_pagina(request: Request, vrijwilliger_id: int, db: DbSession):
     vrijwilliger = await vrijwilliger_of_404(db, vrijwilliger_id)
     rooster = await huidig_rooster(db)
+    eigen_diensten = rooster.diensten_van(vrijwilliger)
     beoordelingen = [(dienst, *rooster.beoordeel(vrijwilliger, dienst)) for dienst in DIENSTEN]
     return templates.TemplateResponse(
         request,
@@ -168,7 +172,9 @@ async def vrijwilliger_pagina(request: Request, vrijwilliger_id: int, db: DbSess
             "title": vrijwilliger.naam,
             "vrijwilliger": vrijwilliger,
             "beoordelingen": beoordelingen,
-            "bericht": bericht_voor(vrijwilliger.naam, rooster.diensten_van(vrijwilliger)),
+            "bericht": bericht_voor(vrijwilliger.naam, eigen_diensten),
+            "link": link_voor(vrijwilliger.naam, eigen_diensten, settings.link_adres, date.today()),
+            "link_werkt_overal": "127.0.0.1" not in settings.link_adres,
             "rooster": rooster,
             "teams": await alle_teams(db),
         },

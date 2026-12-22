@@ -1,9 +1,10 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
 
 import models
 from database import DbSession
 from regels.diensten import DIENSTEN, Dienst, dienst_met_id
+from regels.exporteren import rooster_als_csv
 from regels.indeling import KAN_INGEDEELD_WORDEN, indeling, voorstel
 from routers.rooster import huidig_rooster
 from routers.vrijwilligers import alle_vrijwilligers, vrijwilliger_of_404
@@ -35,6 +36,16 @@ async def voorstel_ophalen(db: DbSession):
         )
         for dienst, vrijwilliger in voorstel(await alle_vrijwilligers(db), await huidig_rooster(db))
     ]
+
+
+@router.get("/export", response_class=Response)
+async def rooster_exporteren(db: DbSession):
+    vrijwilligers = {vrijwilliger.id: vrijwilliger for vrijwilliger in await alle_vrijwilligers(db)}
+    return Response(
+        rooster_als_csv(await huidig_rooster(db), vrijwilligers),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="rooster.csv"'},
+    )
 
 
 @router.get("/{dienst_id}/indeling", response_model=list[Indeling])

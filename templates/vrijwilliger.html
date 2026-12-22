@@ -26,7 +26,8 @@
             <section class="vak rooster-van">
                 <div class="vak-kop">
                     <h2 class="fs-6 fw-bold mb-0 me-auto">Diensten</h2>
-                    {% if rooster.uren_van(vrijwilliger) %}<button class="btn btn-outline-secondary btn-sm" type="button" data-kopieer="{{ bericht }}" data-kopieermelding="Het rooster van {{ vrijwilliger.naam }} is gekopieerd. Plak het in de groepsapp of een mail." data-focus="kopieer">{{ velden.icoon("copy") }} Kopieer rooster</button>{% endif %}
+                    {% if rooster.uren_van(vrijwilliger) %}<button class="btn btn-outline-secondary btn-sm" type="button" data-kopieer="{{ bericht }}" data-kopieermelding="Het rooster van {{ vrijwilliger.naam }} is gekopieerd. Plak het in de groepsapp of een mail." data-focus="kopieer">{{ velden.icoon("copy") }} Kopieer rooster</button>
+                    <button class="btn btn-primary btn-sm" type="button" data-kopieer="{{ link }}" data-kopieermelding="{% if link_werkt_overal %}De link voor {{ vrijwilliger.naam }} is gekopieerd. Plak hem in WhatsApp of een mail.{% else %}De link is gekopieerd, maar werkt alleen nog op deze computer. Zet eerst de pagina online.{% endif %}" data-focus="link">{{ velden.icoon("link-45deg") }} Genereer link</button>{% endif %}
                 </div>
                 {% for dienst, uitkomst, reden in beoordelingen %}
                     <div class="vak-rij">

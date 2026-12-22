@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = "sqlite+aiosqlite:///./crewplanner.db"
+    link_adres: str = "http://127.0.0.1:8000/mijn-diensten/"
 
 
 settings = Settings()

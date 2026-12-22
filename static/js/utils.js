@@ -1,9 +1,10 @@
 export async function verstuur(url, method, gegevens) {
   try {
+    const isBestand = gegevens instanceof FormData;
     const response = await fetch(url, {
       method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(gegevens),
+      headers: isBestand ? {} : { "Content-Type": "application/json" },
+      body: isBestand ? gegevens : JSON.stringify(gegevens),
     });
     return { ok: response.ok, data: await response.json().catch(() => ({})) };
   } catch {

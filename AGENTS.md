@@ -21,7 +21,7 @@ Elke map heeft een eigen `AGENTS.md` met de afspraken die alleen daar gelden.
 - `templates/` en `static/`: de pagina's en het JavaScript
 - `alembic/`: de migraties van de database
 - `tests/`: de tests
-- `docs/`: de installatie in `installeren.md`, de eisen in `eisen.md`, de begrippen in `domeinmodel.md`, de ontwerpkeuzes in `ontwerp.md` met de proefontwerpen in `ontwerpen/`, en de schermafbeelding in de README
+- `docs/`: de installatie in `installeren.md`, de eisen in `eisen.md`, de begrippen in `domeinmodel.md`, de ontwerpkeuzes in `ontwerp.md` met de proefontwerpen in `ontwerpen/`, de schermafbeelding in de README, en in `mijn-diensten/` de pagina die een vrijwilliger met een link opent. De hele map staat online met GitHub Pages
 
 ## Eerst de eis
 

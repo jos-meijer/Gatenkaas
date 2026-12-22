@@ -120,16 +120,16 @@ Het voorstel houdt zich aan alle regels hierboven. De dienst met de minste keuze
 
 Status: gebouwd
 
-### E9. Vrijwilligers plakken uit Excel
+### E9. Vrijwilligers uploaden uit Excel of csv
 
 Wie nu in Excel werkt, wil niet iedereen opnieuw intypen. De planner ziet eerst wat er gebeurt, zodat er geen halve lijst in de app komt.
 
-- **Gegeven** tien rijen uit Excel, waarvan er bij één het e-mailadres ontbreekt
-- **Als** de planner die rijen in de app plakt
+- **Gegeven** een Excel- of csv-bestand met tien vrijwilligers, waarvan er bij één het e-mailadres ontbreekt
+- **Als** de planner dat bestand kiest
 - **Dan** staat bij die ene rij wat er mis is, en is er nog niets opgeslagen
 - **En** kan de planner de andere negen toevoegen
 
-De kolommen zijn naam, e-mailadres, team, geboortedatum en EHBO-diploma. Staan er kolomnamen boven, dan maakt de volgorde niet uit. Wie met dezelfde naam en hetzelfde e-mailadres al in de app staat, wordt overgeslagen.
+De kolommen zijn naam, e-mailadres, team, geboortedatum en EHBO-diploma. Staan er kolomnamen boven, dan maakt de volgorde niet uit. Wie met dezelfde naam en hetzelfde e-mailadres al in de app staat, wordt overgeslagen. Namen met accenten komen goed over. Bij een Excel-bestand telt het eerste tabblad. Een ander soort bestand geeft een duidelijke melding.
 
 Status: gebouwd
 
@@ -140,6 +140,31 @@ Vrijwilligers hoeven zo geen app te installeren. De planner stuurt het rooster v
 - **Gegeven** een vrijwilliger die op twee diensten staat
 - **Als** de planner op Kopieer rooster klikt
 - **Dan** is er een tekst gekopieerd met de dagen, tijden en namen van die twee diensten
+
+Status: gebouwd
+
+### E11. Het rooster exporteren
+
+De planner kan het rooster zo delen, printen of bewaren buiten de app.
+
+- **Gegeven** een dienst waarvoor 3 mensen nodig zijn en waarop er 2 zijn ingeroosterd
+- **Als** de planner op Exporteer rooster klikt en het bestand in Excel opent
+- **Dan** staan er voor die dienst drie rijen: twee met een naam, en één met "Nog vrij"
+
+De kolommen zijn datum, begin, einde, dienst, naam en team. E-mailadressen en geboortedatums gaan niet mee. Het is een csv-bestand dat Excel direct goed opent.
+
+Status: gebouwd
+
+### E12. Een link naar het eigen rooster
+
+Een vrijwilliger ziet het eigen rooster zonder app of account, en de computer van de planner hoeft niet aan te staan.
+
+- **Gegeven** Daan, die op twee diensten staat
+- **Als** de planner bij Daan op Genereer link klikt
+- **Dan** is er een link gekopieerd om in WhatsApp te plakken
+- **En** ziet Daan met die link overal op de telefoon alleen de eigen twee diensten, met dag, tijd en naam
+
+De link laat het rooster zien van het moment waarop hij is gemaakt, en die datum staat op de pagina. Verandert het rooster, dan stuurt de planner een nieuwe link. In de link staan alleen de voornaam, de datum en de diensten. Wie de link krijgt, kan hem lezen, ook als die is doorgestuurd. Aanpassen in Gatenkaas kan er niet mee.
 
 Status: gebouwd
 
@@ -154,11 +179,12 @@ Bij het opstellen van de eisen waren dit de keuzes. Een andere keuze had een and
 | Mogen diensten overlappen?                               | Nee                   | Niemand kan op twee plekken tegelijk zijn                                                     |
 | Wat als iemand later niet meer voldoet?                  | Van de dienst halen, na een waarschuwing | Wie er niet mag staan, telt niet mee. De plek is dan echt vrij |
 | Vragen we de leeftijd of de geboortedatum?               | De geboortedatum      | Dan weet je precies hoe oud iemand op de dag van de dienst is                                 |
+| Hoe ziet een vrijwilliger het eigen rooster?             | Met een link waar het rooster in zit | Zo hoeft er geen rooster online te staan en geen computer aan. Een oude link blijft wel het oude rooster tonen |
 | Mag een EHBO-diploma onbekend zijn?                      | Ja, dat telt als nee  | Zo zie je wie je het nog moet vragen, en staat er nooit iemand zonder diploma op de EHBO-post |
 
 ## Wat we bewust niet doen
 
-- **Een login.** Iedereen ziet alles. Je kunt vrijwilligers wel per team bekijken, maar niets is afgeschermd.
+- **Een login.** Wie de app kan openen, ziet alles en kan alles aanpassen. Een vrijwilliger krijgt alleen een link met de eigen diensten, en komt daarmee niet in de app.
 - **Beschikbaarheid.** De app weet niet wanneer iemand kan. De planner vraagt dat zelf na, ook bij een automatisch voorstel.
 - **Diensten beheren.** De lijst met diensten staat vast in de code.
 - **Diensten bij een team.** Iedereen die aan de voorwaarden voldoet, kan op elke dienst staan, uit welk team dan ook.

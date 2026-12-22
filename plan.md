@@ -27,14 +27,15 @@ Alle routes staan onder `/api`.
 | PUT     | `/api/vrijwilligers/{id}`          | Vrijwilliger wijzigen. Gaat die daardoor van een dienst af, dan is `?bevestigd=true` nodig |
 | DELETE  | `/api/vrijwilligers/{id}`          | Vrijwilliger verwijderen, ook van alle diensten        |
 | GET     | `/api/vrijwilligers/{id}/diensten` | Per dienst of de vrijwilliger die kan draaien          |
-| POST    | `/api/vrijwilligers/plakken/controle` | Per geplakte rij wat er mis is. Slaat niets op      |
-| POST    | `/api/vrijwilligers/plakken`       | De goede rijen toevoegen, de rest overslaan            |
+| POST    | `/api/vrijwilligers/uploaden/controle` | Per rij uit het bestand wat er mis is. Slaat niets op |
+| POST    | `/api/vrijwilligers/uploaden`      | De goede rijen toevoegen, de rest overslaan            |
 | GET     | `/api/teams`                       | Alle teams                                             |
 | POST    | `/api/teams`                       | Team toevoegen                                         |
 | GET     | `/api/teams/{naam}`                | Eén team                                               |
 | PUT     | `/api/teams/{naam}`                | Team hernoemen, waarbij de vrijwilligers meeverhuizen  |
 | DELETE  | `/api/teams/{naam}`                | Team verwijderen, alleen als er niemand in zit         |
 | GET     | `/api/diensten`                    | Alle diensten                                          |
+| GET     | `/api/diensten/export`             | Het rooster als csv-bestand                            |
 | GET     | `/api/diensten/voorstel`           | Wie er op de vrije plekken kan. Slaat niets op         |
 | GET     | `/api/diensten/{id}/indeling`      | Per vrijwilliger of die de dienst kan draaien          |
 | POST    | `/api/diensten/{id}/inroosteringen` | Vrijwilliger inroosteren, of een 409 met de reden     |
@@ -50,6 +51,11 @@ De pagina's halen hun data zelf uit de database.
 | `/diensten/{id}`                          | Wie er staat, wie er kan, wie niet en waarom                                                             |
 | `/vrijwilligers` en `/vrijwilligers/{id}` | Alle vrijwilligers, en per vrijwilliger de gegevens en de diensten                                       |
 | `/teams/{naam}`                           | De vrijwilligers van één team. Hier voeg je teams toe, wijzig je teams en verwijder je teams             |
+| `/mijn-diensten/`                         | De pagina die een link van Genereer link opent. Staat los van de app, in `docs/mijn-diensten/`            |
+
+## De link voor een vrijwilliger
+
+Het rooster van de vrijwilliger zit in de link zelf, achter het hekje. Een browser stuurt dat deel nooit naar een server. `link_voor` in `regels/bericht.py` maakt de link, en `docs/mijn-diensten/index.html` laat hem zien. Die pagina is voor iedereen gelijk en staat op GitHub Pages. Waar hij staat, zet je bij `LINK_ADRES` in `.env`. Verander je hoe de link in elkaar zit, dan werken links die al verstuurd zijn niet meer.
 
 ## De regels voor het indelen
 
@@ -82,12 +88,14 @@ Dit werkt al.
 - [x] Vrijwilligers wijzigen en verwijderen (E5 en E7)
 - [x] Vrijwilligers inroosteren en van een dienst halen (E1 t/m E4 en E6)
 - [x] Een voorstel om het rooster automatisch te vullen (E8)
-- [x] Vrijwilligers plakken uit Excel (E9), met `regels/plakken.py`
+- [x] Vrijwilligers uploaden uit Excel of csv (E9), met `regels/uploaden.py`
 - [x] Het eigen rooster van een vrijwilliger kopiëren als tekst (E10), met `regels/bericht.py`
+- [x] Het rooster exporteren (E11), met `regels/exporteren.py`
+- [x] Een link naar het eigen rooster (E12), met `regels/bericht.py` en `docs/mijn-diensten/`
 
 ## Nog open
 
 Dit moet nog gebeuren.
 
-- Een echte login. Nu kan iedereen elk team en elke vrijwilliger bekijken.
+- Een echte login voor het beheer. Nu kan iedereen elk team en elke vrijwilliger bekijken.
 - Een scherm om diensten te beheren.

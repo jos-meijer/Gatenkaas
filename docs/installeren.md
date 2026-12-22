@@ -77,6 +77,22 @@ Open daarna http://127.0.0.1:8000. Op http://127.0.0.1:8000/docs zie en probeer 
 
 Laat de terminal met `fastapi dev` open terwijl je werkt, en start de agent in een tweede terminal in dezelfde map. De app laadt zichzelf opnieuw na elke wijziging. Na elke prompt ververs je dus de pagina en zie je wat er veranderd is. De agent draait na elke wijziging zelf de tests, controleert of de app nog werkt en geeft je een link naar de pagina om te bekijken. Die afspraken staan in `AGENTS.md`.
 
+## De link voor vrijwilligers overal laten werken
+
+Met "Genereer link" stuur je een vrijwilliger het eigen rooster. Zonder deze stappen werkt die link alleen op je eigen computer. Je zet één lege pagina online met GitHub Pages. Het rooster zelf zit in de link.
+
+1. Zet je eigen versie van het project op GitHub, in een openbare repo.
+2. Ga op GitHub naar Settings en dan Pages. Kies bij Source voor "Deploy from a branch", en daaronder `main` en `/docs`. Klik op Save.
+3. Zet in `.env` waar de pagina staat, met je eigen naam en repo. Let op de hoofdletters en de schuine streep aan het eind.
+
+```
+LINK_ADRES=https://jouw-naam.github.io/jouw-repo/mijn-diensten/
+```
+
+4. Stop de app en start hem opnieuw. Na een paar minuten staat de pagina online en werkt een nieuwe link overal.
+
+GitHub Pages zet de hele map `docs` online. Zet daar dus niets in wat niet iedereen mag zien.
+
 ## Als git clone niet lukt
 
 Je kunt het project ook als zip downloaden. Ga naar https://github.com/jos-meijer/crewplanner, kies Code en daarna Download ZIP. Pak de zip daarna zo uit:
