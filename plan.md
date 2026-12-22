@@ -1,6 +1,6 @@
 # Plan
 
-Dit plan beschrijft wat Crewplanner moet kunnen en hoe ver het is.
+Dit plan beschrijft hoe Crewplanner in elkaar zit en hoe ver het is. Wat de app moet kunnen, voor wie en waarom, staat in [docs/eisen.md](docs/eisen.md).
 
 ## Doel
 
@@ -42,7 +42,7 @@ De pagina's halen hun data zelf uit de database.
 | `/`                                       | Alle diensten per dag, met per dienst hoeveel vrijwilligers kunnen, niet kunnen of nog informatie missen |
 | `/diensten/{id}`                          | Wie de dienst kan draaien, wie niet, en waarom                                                           |
 | `/vrijwilligers` en `/vrijwilligers/{id}` | Alle vrijwilligers, en per vrijwilliger welke diensten                                                   |
-| `/teams/{naam}`                           | Een team, zoals een teamleider het ziet. Hier voeg je teams toe, wijzig je teams en verwijder je teams   |
+| `/teams/{naam}`                           | De vrijwilligers van één team. Hier voeg je teams toe, wijzig je teams en verwijder je teams             |
 
 ## De regels voor het indelen
 
@@ -60,7 +60,7 @@ Dit werkt al.
 
 - [x] Vrijwilligers toevoegen en tonen, via de API en de pagina's
 - [x] Per vrijwilliger zien welke diensten die kan draaien, met de reden
-- [x] Een teamleider ziet alleen het eigen team
+- [x] De vrijwilligers per team bekijken. Dit is een filter, geen afscherming
 - [x] Migraties met Alembic, tests met een eigen testdatabase
 - [x] Teams toevoegen, bekijken, wijzigen en verwijderen
 - [x] Vrijwilligers verwijderen
@@ -70,5 +70,5 @@ Dit werkt al.
 Dit moet nog gebeuren.
 
 - Een echte login. Nu kan iedereen elk team en elke vrijwilliger bekijken.
-- Vrijwilligers echt inroosteren op een dienst.
-- Vrijwilligers wijzigen.
+- Vrijwilligers echt inroosteren op een dienst (E1 t/m E4, E6 en E7).
+- Vrijwilligers wijzigen (E5).

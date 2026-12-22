@@ -14,7 +14,9 @@ Crewplanner legt vrijwilligers vast en geeft per dienst een van deze drie uitkom
 - Kan niet: de vrijwilliger voldoet niet aan een of meer voorwaarden, of de dienst is vol.
 - Onvoldoende informatie: er ontbreken gegevens, zoals de leeftijd.
 
-Bij elke uitkomst staat waarom. Een teamleider ziet alleen de vrijwilligers uit het eigen team.
+Bij elke uitkomst staat waarom. Je kunt de vrijwilligers ook per team bekijken.
+
+Voor wie de app is en wat die moet kunnen, staat in [docs/eisen.md](docs/eisen.md).
 
 ## Een rondje door de app
 
@@ -26,7 +28,7 @@ De app heeft deze pagina's.
 | Een dienst                                | Wie de dienst kan draaien, voor wie informatie ontbreekt, en wie niet kan en waarom                                 |
 | Vrijwilligers                             | Iedereen die zich heeft aangemeld                                                                                   |
 | Een vrijwilliger                          | Per dienst of deze vrijwilliger hem kan draaien, en waarom                                                          |
-| Teams                                     | Per team wie erin zit, zoals een teamleider het ziet. Hier voeg je teams toe, wijzig je teams en verwijder je teams |
+| Teams                                     | Per team wie erin zit. Hier voeg je teams toe, wijzig je teams en verwijder je teams                                |
 | Nieuwe vrijwilliger (de knop rechtsboven) | Een formulier dat de vrijwilliger via de API opslaat                                                                |
 | `/docs`                                   | De API zelf, om uit te proberen                                                                                     |
 
@@ -168,7 +170,7 @@ crewplanner/
   static/          JavaScript en CSS
   alembic/         de migraties van de database
   tests/           de tests
-  docs/            de schermafbeelding in deze README
+  docs/            de eisen, en de schermafbeelding in deze README
 ```
 
 Elke map heeft een eigen `AGENTS.md` met afspraken die alleen daar gelden. De `AGENTS.md` in de hoofdmap geldt voor het hele project. Het dichtstbijzijnde bestand wint, en wat je in de chat zegt gaat altijd voor. In deze tabel staat per map de belangrijkste afspraak.
