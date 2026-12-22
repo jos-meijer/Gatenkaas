@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 import models
 from config import settings
 from database import DbSession, engine
+from inroosteren import BevestigingNodig, InroosterFout, NietGevonden
 from regels.bericht import bericht_voor, link_voor
 from regels.diensten import DIENSTEN
 from regels.indeling import (
@@ -229,6 +230,13 @@ async def http_fout(request: Request, fout: StarletteHTTPException):
         return await http_exception_handler(request, fout)
     melding = "Deze pagina bestaat niet." if fout.detail == "Not Found" else fout.detail
     return foutpagina(request, fout.status_code, melding)
+
+
+@app.exception_handler(InroosterFout)
+async def inroosterfout(_request: Request, fout: InroosterFout):
+    code = status.HTTP_404_NOT_FOUND if isinstance(fout, NietGevonden) else status.HTTP_409_CONFLICT
+    detail = {"bevestigen": True, "melding": str(fout)} if isinstance(fout, BevestigingNodig) else str(fout)
+    return JSONResponse(status_code=code, content={"detail": detail})
 
 
 @app.exception_handler(RequestValidationError)

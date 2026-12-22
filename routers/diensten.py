@@ -1,13 +1,12 @@
 from fastapi import APIRouter, HTTPException, Response, status
-from sqlalchemy import select
 
-import models
 from database import DbSession
+from inroosteren import haal_van_dienst, zet_op_dienst
 from regels.diensten import DIENSTEN, Dienst, dienst_met_id
 from regels.exporteren import rooster_als_csv
-from regels.indeling import KAN_INGEDEELD_WORDEN, indeling, voorstel
+from regels.indeling import indeling, voorstel
 from routers.rooster import huidig_rooster
-from routers.vrijwilligers import alle_vrijwilligers, vrijwilliger_of_404
+from routers.vrijwilligers import alle_vrijwilligers
 from schemas import DienstResponse, Indeling, InroosteringCreate, InroosteringResponse
 
 router = APIRouter()
@@ -57,15 +56,7 @@ async def indeling_ophalen(dienst_id: str, db: DbSession):
 @router.post("/{dienst_id}/inroosteringen", response_model=InroosteringResponse, status_code=status.HTTP_201_CREATED)
 async def inroosteren(dienst_id: str, inroostering: InroosteringCreate, db: DbSession):
     dienst = dienst_of_404(dienst_id)
-    vrijwilliger = await vrijwilliger_of_404(db, inroostering.vrijwilliger_id)
-    uitkomst, reden = (await huidig_rooster(db)).beoordeel(vrijwilliger, dienst)
-    if uitkomst != KAN_INGEDEELD_WORDEN:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"{vrijwilliger.naam} kan niet op {dienst.naam}. {reden}.",
-        )
-    db.add(models.Inroostering(dienst_id=dienst.id, vrijwilliger_id=vrijwilliger.id))
-    await db.commit()
+    vrijwilliger = await zet_op_dienst(db, dienst, inroostering.vrijwilliger_id)
     return InroosteringResponse(
         dienst_id=dienst.id,
         dienst=dienst.naam,
@@ -76,14 +67,4 @@ async def inroosteren(dienst_id: str, inroostering: InroosteringCreate, db: DbSe
 
 @router.delete("/{dienst_id}/inroosteringen/{vrijwilliger_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def van_dienst_halen(dienst_id: str, vrijwilliger_id: int, db: DbSession):
-    dienst = dienst_of_404(dienst_id)
-    result = await db.execute(
-        select(models.Inroostering).where(
-            models.Inroostering.dienst_id == dienst.id, models.Inroostering.vrijwilliger_id == vrijwilliger_id
-        )
-    )
-    inroostering = result.scalar_one_or_none()
-    if not inroostering:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Deze vrijwilliger staat niet op de dienst")
-    await db.delete(inroostering)
-    await db.commit()
+    await haal_van_dienst(db, dienst_of_404(dienst_id), vrijwilliger_id)
