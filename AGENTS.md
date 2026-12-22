@@ -4,7 +4,7 @@ Deze afspraken gelden voor het hele project. De AGENTS.md in een submap vult dez
 
 ## Project
 
-Crewplanner, een prototype in FastAPI met async SQLAlchemy, Pydantic, Alembic en SQLite. De pagina's zijn Jinja-templates met Bootstrap, net als in de FastAPI Full Course van Corey Schafer. Nieuwe gegevens gaan via JavaScript naar de API. Waar het over gaat staat in `README.md`, het plan en de stand van zaken in `plan.md`. Alle data is nepdata.
+Gatenkaas, een prototype in FastAPI met async SQLAlchemy, Pydantic, Alembic en SQLite. De pagina's zijn Jinja-templates met Bootstrap. Nieuwe gegevens gaan via JavaScript naar de API. Waar het over gaat staat in `README.md`, het plan en de stand van zaken in `plan.md`. Alle data is nepdata.
 
 ## Opbouw
 
@@ -15,13 +15,24 @@ Elke map heeft een eigen `AGENTS.md` met de afspraken die alleen daar gelden.
 - `database.py`: de verbinding met de database
 - `models.py`: de tabellen. Pas je die aan, volg dan ook `alembic/AGENTS.md`
 - `schemas.py`: wat de API in- en uitgaat, met de controles op invoer en de foutmeldingen in het Nederlands
-- `populate_db.py`: vult de database met nepdata
+- `populate_db.py`: zet de nepdata klaar, en laat staan wat iemand zelf heeft toegevoegd
 - `routers/`: de API onder `/api`
 - `regels/`: de diensten en de regels voor het indelen
 - `templates/` en `static/`: de pagina's en het JavaScript
 - `alembic/`: de migraties van de database
 - `tests/`: de tests
-- `docs/`: de eisen in `eisen.md`, en de schermafbeelding in de README
+- `docs/`: de eisen in `eisen.md`, de begrippen in `domeinmodel.md`, de ontwerpkeuzes in `ontwerp.md` met de proefontwerpen in `ontwerpen/`, en de schermafbeelding in de README
+
+## Eerst de eis
+
+Verandert een vraag wat de app doet, begin dan niet met bouwen.
+
+1. Lees `docs/eisen.md`. Kijk of er al een eis is, en of er een besluit tegen is.
+2. Is de wens vaag, stel dan eerst vragen. Vul niets zelf in.
+3. Leg een eis voor met een reden en een acceptatiecriterium, in dezelfde vorm als de andere eisen.
+4. Bouw pas na akkoord. Zet de eis dan in `docs/eisen.md`, en schrijf er minstens één test bij.
+
+Voor een fout, een tekst of iets kleins aan het uiterlijk is geen eis nodig.
 
 ## Stijl
 
