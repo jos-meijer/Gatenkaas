@@ -1,25 +1,49 @@
 {% extends "layout.html" %}
-{% block kop %}
-    <h1 class="mb-4">Vrijwilligers</h1>
-{% endblock kop %}
+{% import "velden.html" as velden %}
 {% block content %}
-    {% for vrijwilliger in vrijwilligers %}
-        <article class="content-section py-3 px-4 mb-3">
-            <div class="d-flex align-items-center gap-4">
-                <span class="avatar team-{{ vrijwilliger.team }}">{{ vrijwilliger.naam[:1] }}</span>
-                <div class="flex-grow-1">
-                    <h2 class="h4 mb-1">
-                        <a class="article-title" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}">{{ vrijwilliger.naam }}</a>
-                    </h2>
-                    <small class="text-body-secondary">
-                        Team {{ vrijwilliger.team | capitalize }} ·
-                        {% if vrijwilliger.leeftijd is none %}leeftijd onbekend{% else %}{{ vrijwilliger.leeftijd }} jaar{% endif %}
-                        {% if vrijwilliger.heeft_ehbo %} · EHBO-diploma{% endif %}
-                    </small>
-                </div>
-            </div>
-        </article>
+    <div class="paginakop">
+        <h1>Vrijwilligers <span class="aantal">{{ vrijwilligers | length }}</span></h1>
+        {% if vrijwilligers %}
+            <label class="visually-hidden" for="zoekVrijwilliger">Zoek op naam</label>
+            <input class="form-control" type="search" id="zoekVrijwilliger" placeholder="Zoek op naam" autocomplete="off">
+            <label class="visually-hidden" for="kiesTeam">Team</label>
+            <select class="form-select" id="kiesTeam" autocomplete="off">
+                <option value="">Alle teams</option>
+                {% for team in teams %}<option value="{{ team.naam }}">{{ team.naam | capitalize }}</option>{% endfor %}
+            </select>
+        {% endif %}
+    </div>
+    {% if vrijwilligers %}
+        <div class="vak table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Naam</th>
+                        <th scope="col">Team</th>
+                        <th scope="col">Geboortedatum</th>
+                        <th scope="col">EHBO-diploma</th>
+                        <th scope="col">Ingeroosterd</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vrijwilliger in vrijwilligers %}
+                        {% set diensten = rooster.diensten_van(vrijwilliger) %}
+                        <tr class="klik-rij" data-naam="{{ vrijwilliger.naam | lower }}" data-team="{{ vrijwilliger.team }}">
+                            <td><a class="rij-link" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}">{{ vrijwilliger.naam }}</a></td>
+                            <td>{{ vrijwilliger.team | capitalize }}</td>
+                            <td>{% if vrijwilliger.geboortedatum is none %}<mark>Ontbreekt</mark>{% else %}{{ vrijwilliger.geboortedatum.strftime("%d-%m-%Y") }}{% endif %}</td>
+                            <td>{{ vrijwilliger.ehbo | capitalize }}</td>
+                            <td>{% if diensten %}{{ rooster.uren_van(vrijwilliger) }} uur, {{ diensten | length }} {{ "dienst" if diensten | length == 1 else "diensten" }}{% else %}<span class="text-body-secondary">Nog niet</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="p-3 mb-0" id="nietsGevonden" role="status" hidden>Niemand gevonden. Pas je zoekopdracht of het team aan.</p>
+        </div>
     {% else %}
-        <p class="text-body-secondary">Er zijn nog geen vrijwilligers. Voeg er een toe met de knop Nieuwe vrijwilliger.</p>
-    {% endfor %}
+        <p>Er zijn nog geen vrijwilligers. Voeg er een toe met de knop Nieuwe vrijwilliger.</p>
+    {% endif %}
 {% endblock content %}
+{% block scripts %}
+    {% if vrijwilligers %}<script type="module" src="{{ statisch('js/vrijwilligers.js') }}"></script>{% endif %}
+{% endblock scripts %}

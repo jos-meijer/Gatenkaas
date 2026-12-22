@@ -1,0 +1,59 @@
+{% macro icoon(naam) %}<i class="bi bi-{{ naam }}" aria-hidden="true"></i>{% endmacro %}
+
+{% macro vrijwilliger_velden(voorvoegsel, vrijwilliger=none, teams=[]) %}
+    <div class="mb-3">
+        <label for="{{ voorvoegsel }}-naam" class="form-label">Naam</label>
+        <input type="text" class="form-control" id="{{ voorvoegsel }}-naam" name="naam" value="{{ vrijwilliger.naam if vrijwilliger }}" required>
+        <div class="invalid-feedback"></div>
+    </div>
+    <div class="mb-3">
+        <label for="{{ voorvoegsel }}-email" class="form-label">E-mailadres</label>
+        <input type="email" class="form-control" id="{{ voorvoegsel }}-email" name="email" value="{{ vrijwilliger.email if vrijwilliger }}" required>
+        <div class="invalid-feedback"></div>
+    </div>
+    <div class="mb-3">
+        <label for="{{ voorvoegsel }}-team" class="form-label">Team</label>
+        <select class="form-select" id="{{ voorvoegsel }}-team" name="team">
+            {% for team in teams %}
+                <option value="{{ team.naam }}" {% if vrijwilliger and team.naam == vrijwilliger.team %}selected{% endif %}>{{ team.naam | capitalize }}</option>
+            {% endfor %}
+        </select>
+        <div class="invalid-feedback"></div>
+    </div>
+    <div class="mb-3">
+        <label for="{{ voorvoegsel }}-geboortedatum" class="form-label">Geboortedatum <span class="text-body-secondary">(mag leeg)</span></label>
+        <input type="date" class="form-control" id="{{ voorvoegsel }}-geboortedatum" name="geboortedatum" min="1900-01-01" value="{{ vrijwilliger.geboortedatum or '' if vrijwilliger }}">
+        <div class="invalid-feedback"></div>
+    </div>
+    <div class="mb-3">
+        {% set huidig = vrijwilliger.ehbo if vrijwilliger else "onbekend" %}
+        <label for="{{ voorvoegsel }}-ehbo" class="form-label">EHBO-diploma</label>
+        <select class="form-select" id="{{ voorvoegsel }}-ehbo" name="ehbo" aria-describedby="{{ voorvoegsel }}-ehbo-uitleg">
+            {% for keuze in ["ja", "nee", "onbekend"] %}
+                <option value="{{ keuze }}" {% if keuze == huidig %}selected{% endif %}>{{ keuze | capitalize }}</option>
+            {% endfor %}
+        </select>
+        <div class="form-text" id="{{ voorvoegsel }}-ehbo-uitleg">Onbekend telt als nee.</div>
+        <div class="invalid-feedback"></div>
+    </div>
+{% endmacro %}
+
+{% macro eis(dienst) -%}
+    Vanaf {{ dienst.minimale_leeftijd }} jaar{% if dienst.ehbo_nodig %}, met EHBO-diploma{% endif %}
+{%- endmacro %}
+
+{% macro eis_kort(dienst) -%}
+    {% if dienst.minimale_leeftijd >= 18 %}, {{ dienst.minimale_leeftijd }}+{% endif %}{% if dienst.ehbo_nodig %}, EHBO{% endif %}
+{%- endmacro %}
+
+{% macro uren(aantal) -%}
+    {% if aantal %}{{ aantal }} uur ingeroosterd{% else %}nog niet ingeroosterd{% endif %}
+{%- endmacro %}
+
+{% macro inroosterknop(vrijwilliger, dienst) %}
+    <button class="btn btn-primary btn-sm flex-shrink-0" type="button" data-inroosteren="{{ dienst.id }}" data-vrijwilliger="{{ vrijwilliger.id }}" data-focus="in-{{ dienst.id }}-{{ vrijwilliger.id }}">{{ icoon("plus-lg") }} Inroosteren<span class="visually-hidden"> van {{ vrijwilliger.naam }} op {{ dienst.naam }}</span></button>
+{% endmacro %}
+
+{% macro afhaalknop(vrijwilliger, dienst) %}
+    <button class="btn btn-outline-secondary btn-sm flex-shrink-0" type="button" data-afhalen="{{ dienst.id }}" data-vrijwilliger="{{ vrijwilliger.id }}" data-focus="af-{{ dienst.id }}-{{ vrijwilliger.id }}" data-melding="{{ vrijwilliger.naam }} is van {{ dienst.naam }} gehaald.">Haal eraf<span class="visually-hidden">: {{ vrijwilliger.naam }} van {{ dienst.naam }}</span></button>
+{% endmacro %}

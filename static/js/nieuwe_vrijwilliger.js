@@ -1,8 +1,8 @@
-import { verstuurFormulier, wisFouten } from "./utils.js";
+import { verstuurFormulier, vrijwilligerUit, wisFouten } from "./utils.js";
 
 const formulier = document.getElementById("nieuweVrijwilligerForm");
 const modal = document.getElementById("nieuweVrijwilligerModal");
-const teamKeuze = document.getElementById("team");
+const teamKeuze = formulier.elements.team;
 
 modal.addEventListener("show.bs.modal", async () => {
   try {
@@ -22,17 +22,7 @@ modal.addEventListener("show.bs.modal", async () => {
 
 formulier.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const velden = new FormData(formulier);
-  const leeftijd = velden.get("leeftijd");
-  const gegevens = {
-    naam: velden.get("naam"),
-    email: velden.get("email"),
-    team: velden.get("team"),
-    leeftijd: leeftijd ? Number(leeftijd) : null,
-    heeft_ehbo: velden.has("heeft_ehbo"),
-  };
-
-  const vrijwilliger = await verstuurFormulier(formulier, "/api/vrijwilligers", "POST", gegevens);
+  const vrijwilliger = await verstuurFormulier(formulier, "/api/vrijwilligers", "POST", vrijwilligerUit(formulier));
   if (vrijwilliger) {
     window.location.href = `/vrijwilligers/${vrijwilliger.id}`;
   }

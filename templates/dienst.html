@@ -1,38 +1,42 @@
 {% extends "layout.html" %}
-{% block kop %}
-    <h1 class="mb-1">
-        {{ dienst.naam }}
-        {% if dienst.status == "vol" %}<span class="badge text-bg-secondary fs-6 align-middle">Vol</span>{% endif %}
-    </h1>
-    <p class="text-body-secondary mb-4">
-        {{ dienst.wanneer | capitalize }} · Vanaf {{ dienst.minimale_leeftijd }} jaar{% if dienst.ehbo_nodig %} · EHBO-diploma nodig{% endif %}
-    </p>
-{% endblock kop %}
+{% import "velden.html" as velden %}
 {% block content %}
-    {% for uitkomst, resultaten in groepen.items() %}
-        <section class="content-section mb-4">
-            <h2 class="h5 kaart-kop d-flex align-items-center gap-2">
-                <span class="stip bg-{{ KLEUR[uitkomst] }}"></span>
-                {{ uitkomst }}
-                <span class="text-body-secondary fw-normal">· {{ resultaten | length }}</span>
-            </h2>
-            {% if resultaten %}
-                <ul class="list-group list-group-flush rounded-bottom">
+    <div>
+        <div data-ververs="inhoud" data-paneelinhoud>
+            <div class="persoonkop">
+                <h1 tabindex="-1">{{ dienst.naam }}</h1>
+                <p>{{ dienst.wanneer | capitalize }}. {{ velden.eis(dienst) }}.</p>
+            </div>
+            <p class="fw-semibold mb-4">{{ rooster.ingeroosterd(dienst) | length }} van {{ dienst.aantal_nodig }} ingeroosterd{% if not rooster.vrij(dienst) %}. Deze dienst is vol.{% endif %}</p>
+            <div class="kolommen">
+            {% for uitkomst, resultaten in groepen.items() if uitkomst == INGEROOSTERD or rooster.vrij(dienst) %}
+                <section class="vak">
+                    <h2 class="vak-kop">{{ uitkomst }} ({{ resultaten | length }})</h2>
                     {% for resultaat in resultaten %}
                         {% set vrijwilliger = resultaat.vrijwilliger %}
-                        <li class="list-group-item px-4 d-flex align-items-center gap-3">
-                            <span class="avatar avatar-sm team-{{ vrijwilliger.team }}">{{ vrijwilliger.naam[:1] }}</span>
-                            <div>
-                                <a href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}">{{ vrijwilliger.naam }}</a>
-                                <small class="text-body-secondary d-block">{{ resultaat.reden }}</small>
+                        <div class="vak-rij {% if uitkomst == ONVOLDOENDE_INFORMATIE %}vraagt-aandacht{% endif %}">
+                            <div class="vak-tekst">
+                                <a class="rij-link" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster>{{ vrijwilliger.naam }}</a>
+                                <div class="text-body-secondary">{% if uitkomst in (INGEROOSTERD, KAN_INGEDEELD_WORDEN) %}{{ vrijwilliger.team | capitalize }}, {{ velden.uren(rooster.uren_van(vrijwilliger)) }}{% else %}{{ resultaat.reden | replace(" - ", "\u00a0-\u00a0") }}{% endif %}</div>
                             </div>
-                        </li>
+                            {% if uitkomst == INGEROOSTERD %}
+                                {{ velden.afhaalknop(vrijwilliger, dienst) }}
+                            {% elif uitkomst == KAN_INGEDEELD_WORDEN %}
+                                {{ velden.inroosterknop(vrijwilliger, dienst) }}
+                            {% elif uitkomst == ONVOLDOENDE_INFORMATIE or (dienst.ehbo_nodig and vrijwilliger.ehbo == "onbekend") %}
+                                <a class="btn btn-outline-secondary btn-sm flex-shrink-0" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster>Aanvullen<span class="visually-hidden"> van {{ vrijwilliger.naam }}</span></a>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <p class="vak-rij text-body-secondary mb-0">Niemand</p>
                     {% endfor %}
-                </ul>
-            {% else %}
-                <p class="text-body-secondary px-4 py-3 mb-0">Hier staat niemand.</p>
-            {% endif %}
-        </section>
-    {% endfor %}
-    <p><a href="{{ url_for('home') }}">Terug naar alle diensten</a></p>
+                </section>
+            {% endfor %}
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary" href="{{ url_for('home') }}">Terug naar het rooster</a>
+    </div>
 {% endblock content %}
+{% block scripts %}
+    <script type="module" src="{{ statisch('js/inroosteren.js') }}"></script>
+{% endblock scripts %}

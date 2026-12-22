@@ -1,4 +1,6 @@
-from sqlalchemy import Boolean, ForeignKey, Integer, String, event
+from datetime import date
+
+from sqlalchemy import Date, ForeignKey, Integer, String, UniqueConstraint, event
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -25,5 +27,14 @@ class Vrijwilliger(Base):
     naam: Mapped[str] = mapped_column(String(100), nullable=False)
     email: Mapped[str] = mapped_column(String(120), nullable=False)
     team: Mapped[str] = mapped_column(String(20), ForeignKey("teams.naam"), nullable=False, index=True)
-    leeftijd: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    heeft_ehbo: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    geboortedatum: Mapped[date | None] = mapped_column(Date, nullable=True)
+    ehbo: Mapped[str] = mapped_column(String(10), nullable=False, default="onbekend", server_default="onbekend")
+
+
+class Inroostering(Base):
+    __tablename__ = "inroosteringen"
+    __table_args__ = (UniqueConstraint("dienst_id", "vrijwilliger_id", name="uq_inroosteringen_dienst_vrijwilliger"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dienst_id: Mapped[str] = mapped_column(String(50), nullable=False)
+    vrijwilliger_id: Mapped[int] = mapped_column(Integer, ForeignKey("vrijwilligers.id"), nullable=False, index=True)

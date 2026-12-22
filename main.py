@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.encoders import jsonable_encoder
@@ -13,9 +14,18 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 import models
 from database import DbSession, engine
 from regels.diensten import DIENSTEN
-from regels.indeling import KAN_INGEDEELD_WORDEN, KAN_NIET, ONVOLDOENDE_INFORMATIE, REGELS, beoordeel, indeling, telling
+from regels.indeling import (
+    INGEROOSTERD,
+    KAN_INGEDEELD_WORDEN,
+    KAN_NIET,
+    ONVOLDOENDE_INFORMATIE,
+    REGELS,
+    aantal_dat_kan,
+    indeling,
+)
 from routers import diensten, teams, vrijwilligers
 from routers.diensten import dienst_of_404
+from routers.rooster import huidig_rooster
 from routers.teams import alle_teams, team_of_404
 from routers.vrijwilligers import alle_vrijwilligers, vrijwilliger_of_404
 from schemas import nederlandse_foutmeldingen
@@ -27,24 +37,31 @@ async def lifespan(_app: FastAPI):
     await engine.dispose()
 
 
-app = FastAPI(title="Crewplanner", lifespan=lifespan)
+app = FastAPI(title="Gatenkaas", lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-KLEUR = {
-    KAN_INGEDEELD_WORDEN: "success",
-    KAN_NIET: "danger",
-    ONVOLDOENDE_INFORMATIE: "warning",
-}
-KORT = {
-    KAN_INGEDEELD_WORDEN: ("kan", "kunnen"),
-    ONVOLDOENDE_INFORMATIE: ("onvoldoende informatie", "onvoldoende informatie"),
-    KAN_NIET: ("kan niet", "kunnen niet"),
-}
+
+def statisch(pad: str) -> str:
+    # Het tijdstip van de laatste wijziging in de URL dwingt de browser om een gewijzigd bestand opnieuw op te halen.
+    return f"/static/{pad}?v={Path('static', pad).stat().st_mtime_ns}"
+
+
+def modules() -> dict[str, str]:
+    # Een import zoals "./utils.js" krijgt zo ook het tijdstip mee. Anders kan de browser oude en nieuwe bestanden
+    # mengen, en dan werkt geen enkele knop meer.
+    return {f"/static/js/{bestand.name}": statisch(f"js/{bestand.name}") for bestand in Path("static/js").glob("*.js")}
 
 
 def vaste_waarden(_request: Request) -> dict[str, object]:
-    return {"KLEUR": KLEUR, "KORT": KORT, "REGELS": REGELS}
+    return {
+        "INGEROOSTERD": INGEROOSTERD,
+        "KAN_INGEDEELD_WORDEN": KAN_INGEDEELD_WORDEN,
+        "ONVOLDOENDE_INFORMATIE": ONVOLDOENDE_INFORMATIE,
+        "REGELS": REGELS,
+        "modules": modules,
+        "statisch": statisch,
+    }
 
 
 templates = Jinja2Templates(directory="templates", context_processors=[vaste_waarden])
@@ -54,12 +71,17 @@ app.include_router(diensten.router, prefix="/api/diensten", tags=["diensten"])
 app.include_router(teams.router, prefix="/api/teams", tags=["teams"])
 
 
+BEVEILIGINGSHEADERS = {
+    "Content-Security-Policy": "frame-ancestors 'self'",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
 @app.middleware("http")
-async def beveiligingsheaders(request: Request, call_next):
+async def vaste_headers(request: Request, call_next):
     response = await call_next(request)
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers.update(BEVEILIGINGSHEADERS)
+    response.headers["Cache-Control"] = "no-cache"
     return response
 
 
@@ -68,6 +90,7 @@ async def health(db: DbSession):
     try:
         await db.execute(select(models.Team.id).limit(1))
         await db.execute(select(models.Vrijwilliger.id).limit(1))
+        await db.execute(select(models.Inroostering.id).limit(1))
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -79,44 +102,74 @@ async def health(db: DbSession):
 @app.get("/", include_in_schema=False, name="home")
 async def home(request: Request, db: DbSession):
     vrijwilligers_lijst = await alle_vrijwilligers(db)
+    rooster = await huidig_rooster(db)
+    met_id = {vrijwilliger.id: vrijwilliger for vrijwilliger in vrijwilligers_lijst}
     per_dag = {}
-    for dienst in DIENSTEN:
-        per_dag.setdefault(dienst.dag, []).append({"dienst": dienst, "telling": telling(dienst, vrijwilligers_lijst)})
-    for diensten_van_de_dag in per_dag.values():
-        diensten_van_de_dag.sort(key=lambda regel: regel["dienst"].tijd)
+    for dienst in sorted(DIENSTEN, key=lambda dienst: dienst.begin):
+        regel = {
+            "dienst": dienst,
+            "ingeroosterd": [met_id[vrijwilliger_id] for vrijwilliger_id in rooster.ingeroosterd(dienst)],
+            "vrij": rooster.vrij(dienst),
+            "kunnen": aantal_dat_kan(dienst, vrijwilligers_lijst, rooster),
+        }
+        per_dag.setdefault(dienst.dag_en_datum, []).append(regel)
     return templates.TemplateResponse(
-        request, "home.html", {"title": "Diensten", "per_dag": per_dag, "totaal": len(vrijwilligers_lijst)}
+        request,
+        "home.html",
+        {
+            "title": "Rooster",
+            "per_dag": per_dag,
+            "vrijwilligers": vrijwilligers_lijst,
+            "rooster": rooster,
+            "nodig": sum(dienst.aantal_nodig for dienst in DIENSTEN),
+            "vrij": sum(rooster.vrij(dienst) for dienst in DIENSTEN),
+        },
     )
 
 
 @app.get("/diensten/{dienst_id}", include_in_schema=False, name="dienst")
 async def dienst_pagina(request: Request, dienst_id: str, db: DbSession):
     dienst = dienst_of_404(dienst_id)
-    resultaten = indeling(dienst, await alle_vrijwilligers(db))
+    rooster = await huidig_rooster(db)
+    resultaten = indeling(dienst, await alle_vrijwilligers(db), rooster)
     groepen = {
         uitkomst: [resultaat for resultaat in resultaten if resultaat["uitkomst"] == uitkomst]
-        for uitkomst in (KAN_INGEDEELD_WORDEN, ONVOLDOENDE_INFORMATIE, KAN_NIET)
+        for uitkomst in (INGEROOSTERD, KAN_INGEDEELD_WORDEN, ONVOLDOENDE_INFORMATIE, KAN_NIET)
     }
     return templates.TemplateResponse(
-        request, "dienst.html", {"title": dienst.naam, "dienst": dienst, "groepen": groepen}
+        request, "dienst.html", {"title": dienst.naam, "dienst": dienst, "groepen": groepen, "rooster": rooster}
     )
 
 
 @app.get("/vrijwilligers", include_in_schema=False, name="vrijwilligers")
 async def vrijwilligers_pagina(request: Request, db: DbSession):
     return templates.TemplateResponse(
-        request, "vrijwilligers.html", {"title": "Vrijwilligers", "vrijwilligers": await alle_vrijwilligers(db)}
+        request,
+        "vrijwilligers.html",
+        {
+            "title": "Vrijwilligers",
+            "vrijwilligers": await alle_vrijwilligers(db),
+            "rooster": await huidig_rooster(db),
+            "teams": await alle_teams(db),
+        },
     )
 
 
 @app.get("/vrijwilligers/{vrijwilliger_id}", include_in_schema=False, name="vrijwilliger")
 async def vrijwilliger_pagina(request: Request, vrijwilliger_id: int, db: DbSession):
     vrijwilliger = await vrijwilliger_of_404(db, vrijwilliger_id)
-    beoordelingen = [(dienst, *beoordeel(vrijwilliger, dienst)) for dienst in DIENSTEN]
+    rooster = await huidig_rooster(db)
+    beoordelingen = [(dienst, *rooster.beoordeel(vrijwilliger, dienst)) for dienst in DIENSTEN]
     return templates.TemplateResponse(
         request,
         "vrijwilliger.html",
-        {"title": vrijwilliger.naam, "vrijwilliger": vrijwilliger, "beoordelingen": beoordelingen},
+        {
+            "title": vrijwilliger.naam,
+            "vrijwilliger": vrijwilliger,
+            "beoordelingen": beoordelingen,
+            "rooster": rooster,
+            "teams": await alle_teams(db),
+        },
     )
 
 
@@ -141,37 +194,32 @@ async def team_pagina(request: Request, naam: str, db: DbSession):
             "teams": await alle_teams(db),
             "team": team,
             "leden": await alle_vrijwilligers(db, team.naam),
+            "rooster": await huidig_rooster(db),
         },
     )
+
+
+def is_api(request: Request) -> bool:
+    return request.url.path.startswith("/api") or request.url.path == "/health"
+
+
+def foutpagina(request: Request, status_code: int, melding: str):
+    gegevens = {"title": f"Fout {status_code}", "status_code": status_code, "melding": melding}
+    return templates.TemplateResponse(request, "error.html", gegevens, status_code=status_code)
 
 
 @app.exception_handler(StarletteHTTPException)
-async def http_fout(request: Request, exception: StarletteHTTPException):
-    if request.url.path.startswith("/api") or request.url.path == "/health":
-        return await http_exception_handler(request, exception)
-    melding = exception.detail or "Er ging iets mis. Controleer je verzoek en probeer het opnieuw."
-    return templates.TemplateResponse(
-        request,
-        "error.html",
-        {"title": exception.status_code, "status_code": exception.status_code, "melding": melding},
-        status_code=exception.status_code,
-    )
+async def http_fout(request: Request, fout: StarletteHTTPException):
+    if is_api(request):
+        return await http_exception_handler(request, fout)
+    melding = "Deze pagina bestaat niet." if fout.detail == "Not Found" else fout.detail
+    return foutpagina(request, fout.status_code, melding)
 
 
 @app.exception_handler(RequestValidationError)
-async def validatiefout(request: Request, exception: RequestValidationError):
-    if request.url.path.startswith("/api"):
-        return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            content={"detail": jsonable_encoder(nederlandse_foutmeldingen(exception.errors()))},
-        )
-    return templates.TemplateResponse(
-        request,
-        "error.html",
-        {
-            "title": status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "status_code": status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "melding": "Dit verzoek is ongeldig. Controleer wat je hebt ingevuld.",
-        },
-        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-    )
+async def validatiefout(request: Request, fout: RequestValidationError):
+    code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    if is_api(request):
+        meldingen = nederlandse_foutmeldingen(fout.errors())
+        return JSONResponse(status_code=code, content={"detail": jsonable_encoder(meldingen)})
+    return foutpagina(request, code, "Dit adres klopt niet. Ga terug en probeer het opnieuw.")

@@ -3,138 +3,55 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Crewplanner - {{ title }}</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap"
-              rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-              rel="stylesheet"
-              integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-              crossorigin="anonymous">
-        <link rel="stylesheet" href="{{ url_for('static', path='css/main.css') }}">
-        <meta name="theme-color" content="#527c9f">
+        <title>{{ title }} - Gatenkaas</title>
+        <link rel="icon" type="image/svg+xml" href="{{ statisch('logo.svg') }}">
+        <script src="{{ statisch('js/thema.js') }}"></script>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" integrity="sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+        <link rel="stylesheet" href="{{ statisch('css/main.css') }}">
+        <script type="importmap">{{ {"imports": modules()} | tojson }}</script>
     </head>
-    <body class="d-flex flex-column min-vh-100">
+    <body class="min-vh-100 d-flex flex-column">
+        {% import "velden.html" as velden %}
         {% set pad = request.url.path %}
-        <header class="site-header">
-            <nav class="navbar navbar-expand-md bg-steel fixed-top" data-bs-theme="dark">
-                <div class="container">
-                    <a class="navbar-brand me-4" href="{{ url_for('home') }}">Crewplanner</a>
-                    <button class="navbar-toggler"
-                            type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#navbarToggle"
-                            aria-controls="navbarToggle"
-                            aria-expanded="false"
-                            aria-label="Menu openen">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="navbarToggle">
-                        <div class="navbar-nav me-auto">
-                            <a class="nav-link {% if pad == '/' or pad.startswith('/diensten') %}active{% endif %}" href="{{ url_for('home') }}">Diensten</a>
-                            <a class="nav-link {% if pad.startswith('/vrijwilligers') %}active{% endif %}" href="{{ url_for('vrijwilligers') }}">Vrijwilligers</a>
-                            <a class="nav-link {% if pad.startswith('/teams') %}active{% endif %}" href="{{ url_for('teams') }}">Teams</a>
-                        </div>
-                        <div class="navbar-nav">
-                            <button class="btn btn-light mb-2 mb-md-0 me-md-3"
-                                    type="button"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#nieuweVrijwilligerModal">Nieuwe vrijwilliger</button>
-                            <div class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle"
-                                   href="#"
-                                   role="button"
-                                   id="bd-theme"
-                                   data-bs-toggle="dropdown"
-                                   aria-expanded="false">
-                                    <span id="bd-theme-text">🌗 Auto</span>
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme">
-                                    <li><button class="dropdown-item" type="button" data-bs-theme-value="light">🌝 Licht</button></li>
-                                    <li><button class="dropdown-item" type="button" data-bs-theme-value="dark">🌚 Donker</button></li>
-                                    <li><button class="dropdown-item" type="button" data-bs-theme-value="auto">🌗 Auto</button></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <header class="kopbalk">
+            <a class="kopbalk-naam" href="{{ url_for('home') }}"><img src="{{ statisch('logo.svg') }}" alt="" width="30" height="30">Gatenkaas</a>
+            <nav class="kopbalk-menu" aria-label="Hoofdmenu">
+                <a href="{{ url_for('home') }}" {% if pad == '/' or pad.startswith('/diensten') %}aria-current="true"{% endif %}>Rooster</a>
+                <a href="{{ url_for('vrijwilligers') }}" {% if pad.startswith('/vrijwilligers') %}aria-current="true"{% endif %}>Vrijwilligers</a>
+                <a href="{{ url_for('teams') }}" {% if pad.startswith('/teams') %}aria-current="true"{% endif %}>Teams</a>
             </nav>
+            <button class="themaknop" type="button" id="themaknop" aria-label="Donker thema"><i class="bi bi-moon" aria-hidden="true"></i></button>
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#nieuweVrijwilligerModal">{{ velden.icoon("person-plus") }} Nieuwe vrijwilliger</button>
         </header>
-        <main role="main" class="container">
-            {% block kop %}
-            {% endblock kop %}
-            <div class="row">
-                <div class="col-md-8">
-                    {% block content %}
-                    {% endblock content %}
-                </div>
-                <aside class="col-md-4">
-                    <section class="content-section mb-4">
-                        <h2 class="h5 kaart-kop">Zo werkt het</h2>
-                        <ol class="list-group list-group-flush list-group-numbered rounded-bottom text-body-secondary">
-                            <li class="list-group-item px-4">Leg vrijwilligers vast met de knop Nieuwe vrijwilliger.</li>
-                            <li class="list-group-item px-4">Kies een dienst en zie wie die kan draaien.</li>
-                            <li class="list-group-item px-4">Bij elke vrijwilliger staat per dienst of die de dienst kan draaien, en waarom.</li>
-                        </ol>
-                    </section>
-                    <section class="content-section mb-4">
-                        <h2 class="h5 kaart-kop">De regels, op volgorde</h2>
-                        <ol class="list-group list-group-flush list-group-numbered rounded-bottom">
-                            {% for regel in REGELS %}
-                                <li class="list-group-item px-4">{{ regel }}</li>
-                            {% endfor %}
-                        </ol>
-                    </section>
-                </aside>
-            </div>
+        <main class="pagina">
+            {% block content %}
+            {% endblock content %}
         </main>
-        <footer class="mt-auto py-3 bg-body-tertiary border-top">
-            <div class="container text-center">
-                <p class="text-body-secondary mb-0">
-                    Crewplanner, een oefenproject met nepdata. Lay-out naar de FastAPI Full Course van Corey Schafer.
-                </p>
-            </div>
+        <footer class="voet">
+            <span>Gatenkaas is een oefenproject. Alle gegevens zijn verzonnen.</span>
         </footer>
+        <div class="melding d-none" id="melding" role="status">
+            <span data-meldingtekst></span>
+            <button class="btn btn-link d-none" type="button" data-ongedaan>Ongedaan maken</button>
+            <button class="btn btn-link" type="button" data-meldingdicht>Sluiten</button>
+        </div>
         <div class="modal fade"
              id="nieuweVrijwilligerModal"
              tabindex="-1"
              aria-labelledby="nieuweVrijwilligerLabel"
              aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="nieuweVrijwilligerLabel">Nieuwe vrijwilliger</h5>
+                        <h2 class="modal-title fs-5" id="nieuweVrijwilligerLabel">Nieuwe vrijwilliger</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
                     </div>
-                    <form id="nieuweVrijwilligerForm" novalidate>
+                    <form id="nieuweVrijwilligerForm" method="post" novalidate>
                         <div class="modal-body">
                             <div class="alert alert-danger d-none" role="alert" data-formulierfout></div>
-                            <div class="mb-3">
-                                <label for="naam" class="form-label">Naam</label>
-                                <input type="text" class="form-control" id="naam" name="naam" required>
-                                <div class="invalid-feedback"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="email" class="form-label">E-mailadres</label>
-                                <input type="email" class="form-control" id="email" name="email" required>
-                                <div class="invalid-feedback"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="team" class="form-label">Team</label>
-                                <select class="form-select" id="team" name="team"></select>
-                                <div class="invalid-feedback"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="leeftijd" class="form-label">Leeftijd <span class="text-body-secondary">(mag leeg)</span></label>
-                                <input type="number" class="form-control" id="leeftijd" name="leeftijd">
-                                <div class="invalid-feedback"></div>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="heeft_ehbo" name="heeft_ehbo">
-                                <label class="form-check-label" for="heeft_ehbo">Heeft een EHBO-diploma</label>
-                                <div class="invalid-feedback"></div>
-                            </div>
+                            {{ velden.vrijwilliger_velden("nieuw") }}
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuleren</button>
@@ -144,11 +61,8 @@
                 </div>
             </div>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-                integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-                crossorigin="anonymous"></script>
-        <script src="{{ url_for('static', path='js/thema.js') }}"></script>
-        <script type="module" src="{{ url_for('static', path='js/nieuwe_vrijwilliger.js') }}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+        <script type="module" src="{{ statisch('js/nieuwe_vrijwilliger.js') }}"></script>
         {% block scripts %}
         {% endblock scripts %}
     </body>

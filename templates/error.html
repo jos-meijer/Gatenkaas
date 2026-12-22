@@ -1,8 +1,6 @@
 {% extends "layout.html" %}
 {% block content %}
-    <div class="content-section py-3 px-4 mb-4">
-        <h1>Fout {{ status_code }}</h1>
-        <p class="fs-5">{{ melding }}</p>
-        <a class="btn btn-outline-primary" href="{{ url_for('home') }}">Terug naar de diensten</a>
-    </div>
+    <h1>Fout {{ status_code }}</h1>
+    <p>{{ melding }}</p>
+    <a class="btn btn-primary" href="{{ url_for('home') }}">Naar het rooster</a>
 {% endblock content %}

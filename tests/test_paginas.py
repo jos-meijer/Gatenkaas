@@ -13,7 +13,7 @@ async def test_pagina_laadt(client: AsyncClient, pad: str):
     response = await client.get(pad)
 
     assert response.status_code == 200
-    assert "Crewplanner" in response.text
+    assert "Gatenkaas" in response.text
 
 
 @pytest.mark.anyio
@@ -60,7 +60,7 @@ async def test_health(client: AsyncClient):
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("tabel", ["teams", "vrijwilligers"])
+@pytest.mark.parametrize("tabel", ["teams", "vrijwilligers", "inroosteringen"])
 async def test_health_meldt_ontbrekende_tabel(client: AsyncClient, db_session: AsyncSession, tabel: str):
     await db_session.execute(text(f"DROP TABLE {tabel}"))
 
@@ -78,8 +78,9 @@ async def test_startpagina_toont_de_diensten_per_dag(client: AsyncClient):
     response = await client.get("/")
 
     tekst = response.text
-    assert tekst.index("Donderdag") < tekst.index("Opbouw donderdag") < tekst.index("Vrijdag")
-    assert "1 kan · 1 kan niet" in tekst
+    assert tekst.index("Donderdag 17 juni") < tekst.index("Opbouw donderdag") < tekst.index("Vrijdag 18 juni")
+    assert "0 van 3 ingeroosterd" in tekst
+    assert "1 kan erbij" in tekst
 
 
 @pytest.mark.anyio
@@ -95,3 +96,19 @@ async def test_startpagina_zonder_vrijwilligers_zegt_dat_er_nog_niemand_is(clien
     response = await client.get("/")
 
     assert "Er zijn nog geen vrijwilligers aangemeld" in response.text
+
+
+@pytest.mark.anyio
+async def test_browser_controleert_of_de_opmaak_is_gewijzigd(client: AsyncClient):
+    pagina = await client.get("/")
+    opmaak = await client.get("/static/css/main.css")
+
+    assert "/static/css/main.css?v=" in pagina.text
+    assert opmaak.headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.anyio
+async def test_browser_mengt_geen_oude_en_nieuwe_scripts(client: AsyncClient):
+    pagina = await client.get("/")
+
+    assert '"/static/js/utils.js": "/static/js/utils.js?v=' in pagina.text

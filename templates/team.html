@@ -1,52 +1,49 @@
 {% extends "layout.html" %}
-{% block kop %}
-    <h1 class="mb-1">Teams</h1>
-    <p class="text-body-secondary mb-4">Bekijk de vrijwilligers per team.</p>
-{% endblock kop %}
+{% import "velden.html" as velden %}
 {% block content %}
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-        <ul class="nav nav-pills me-auto">
-            {% for optie in teams %}
-                <li class="nav-item">
-                    <a class="nav-link {% if team and optie.naam == team.naam %}active{% endif %}" href="{{ url_for('team', naam=optie.naam) }}">{{ optie.naam | capitalize }}</a>
-                </li>
-            {% endfor %}
-        </ul>
-        <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#nieuwTeamModal">Nieuw team</button>
-    </div>
-    {% if team %}
-        <section class="content-section mb-4">
-            <div class="kaart-kop d-flex align-items-center gap-2">
-                <h2 class="h5 mb-0 me-auto">
-                    Team {{ team.naam | capitalize }}
-                    <span class="text-body-secondary fw-normal">· {{ leden | length }}</span>
-                </h2>
-                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#teamWijzigenModal">Wijzigen</button>
-                <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#teamVerwijderenModal">Verwijderen</button>
-            </div>
-            <ul class="list-group list-group-flush rounded-bottom">
-                {% for lid in leden %}
-                    <li class="list-group-item px-4 d-flex align-items-center gap-3">
-                        <span class="avatar avatar-sm team-{{ lid.team }}">{{ lid.naam[:1] }}</span>
-                        <div>
-                            <a href="{{ url_for('vrijwilliger', vrijwilliger_id=lid.id) }}">{{ lid.naam }}</a>
-                            <small class="text-body-secondary d-block">{{ lid.email }}</small>
-                        </div>
+    <div>
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <h1 class="mb-0 me-auto">Teams</h1>
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#nieuwTeamModal">{{ velden.icoon("plus-lg") }} Nieuw team</button>
+        </div>
+        {% if team %}
+            <ul class="teamkeuze">
+                {% for optie in teams %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if optie.naam == team.naam %}active{% endif %}"
+                           {% if optie.naam == team.naam %}aria-current="page"{% endif %}
+                           href="{{ url_for('team', naam=optie.naam) }}">{{ optie.naam | capitalize }}</a>
                     </li>
-                {% else %}
-                    <li class="list-group-item px-4 py-3 text-body-secondary">Team {{ team.naam | capitalize }} heeft nog geen vrijwilligers.</li>
                 {% endfor %}
             </ul>
-        </section>
-    {% else %}
-        <p class="text-body-secondary">Er zijn nog geen teams. Maak er een met de knop Nieuw team.</p>
-    {% endif %}
+            <section class="vak">
+                <div class="vak-kop">
+                    <h2 class="fs-6 fw-semibold mb-0 me-auto">Team {{ team.naam | capitalize }} ({{ leden | length }})</h2>
+                    <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#teamWijzigenModal">Wijzigen</button>
+                    <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#teamVerwijderenModal">Verwijderen</button>
+                </div>
+                {% for lid in leden %}
+                    <div class="vak-rij">
+                        <div class="vak-tekst">
+                            <a class="rij-link" href="{{ url_for('vrijwilliger', vrijwilliger_id=lid.id) }}">{{ lid.naam }}</a>
+                            <div class="text-body-secondary text-break">{{ lid.email }}</div>
+                        </div>
+                        <span>{{ velden.uren(rooster.uren_van(lid)) | capitalize }}</span>
+                    </div>
+                {% else %}
+                    <p class="vak-rij mb-0">Team {{ team.naam | capitalize }} heeft nog geen vrijwilligers.</p>
+                {% endfor %}
+            </section>
+        {% else %}
+            <p>Er zijn nog geen teams. Maak er een met de knop Nieuw team.</p>
+        {% endif %}
+    </div>
 
     <div class="modal fade" id="nieuwTeamModal" tabindex="-1" aria-labelledby="nieuwTeamLabel" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="nieuwTeamLabel">Nieuw team</h5>
+                    <h2 class="modal-title fs-5" id="nieuwTeamLabel">Nieuw team</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
                 </div>
                 <form id="nieuwTeamForm" novalidate>
@@ -69,10 +66,10 @@
 
     {% if team %}
         <div class="modal fade" id="teamWijzigenModal" tabindex="-1" aria-labelledby="teamWijzigenLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="teamWijzigenLabel">Team wijzigen</h5>
+                        <h2 class="modal-title fs-5" id="teamWijzigenLabel">Team wijzigen</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
                     </div>
                     <form id="teamWijzigenForm" data-team="{{ team.naam }}" novalidate>
@@ -95,10 +92,10 @@
         </div>
 
         <div class="modal fade" id="teamVerwijderenModal" tabindex="-1" aria-labelledby="teamVerwijderenLabel" aria-hidden="true">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="teamVerwijderenLabel">Team verwijderen</h5>
+                        <h2 class="modal-title fs-5" id="teamVerwijderenLabel">Team verwijderen</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
                     </div>
                     <form id="teamVerwijderenForm" data-team="{{ team.naam }}" novalidate>
@@ -117,5 +114,5 @@
     {% endif %}
 {% endblock content %}
 {% block scripts %}
-    <script type="module" src="{{ url_for('static', path='js/teams.js') }}"></script>
+    <script type="module" src="{{ statisch('js/teams.js') }}"></script>
 {% endblock scripts %}

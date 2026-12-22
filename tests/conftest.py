@@ -1,4 +1,5 @@
 from collections.abc import AsyncGenerator
+from datetime import date
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -38,8 +39,14 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
     app.dependency_overrides.clear()
 
 
-async def voeg_vrijwilliger_toe(client: AsyncClient, **gegevens) -> dict:
-    standaard = {"naam": "Sanne", "email": "sanne@voorbeeld.nl", "team": "bar", "leeftijd": 22}
+def geboren_bij_leeftijd(leeftijd: int) -> date:
+    """Een geboortedatum waarmee iemand tijdens het hele festival deze leeftijd heeft."""
+    return date(2027 - leeftijd, 1, 1)
+
+
+async def voeg_vrijwilliger_toe(client: AsyncClient, leeftijd: int = 22, **gegevens) -> dict:
+    geboortedatum = geboren_bij_leeftijd(leeftijd).isoformat()
+    standaard = {"naam": "Sanne", "email": "sanne@voorbeeld.nl", "team": "bar", "geboortedatum": geboortedatum}
     response = await client.post("/api/vrijwilligers", json=standaard | gegevens)
     assert response.status_code == 201, response.text
     return response.json()

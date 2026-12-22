@@ -103,8 +103,10 @@ async def test_spaties_rond_de_naam_worden_weggehaald(client: AsyncClient):
         ("naam", "   ", "Vul dit veld in."),
         ("email", "geen-emailadres", "Dit is geen geldig e-mailadres."),
         ("team", "catering", "Kies een van de mogelijkheden."),
-        ("leeftijd", 17.5, "Vul een heel getal in, zonder komma."),
-        ("leeftijd", -1, "Dit moet minstens 0 zijn."),
+        ("geboortedatum", "31-02-2005", "Vul een geldige datum in."),
+        ("geboortedatum", "2999-01-01", "Deze datum ligt in de toekomst."),
+        ("geboortedatum", "0099-01-01", "Klopt het jaar? Vul vier cijfers in, zoals 1998."),
+        ("ehbo", "misschien", "Kies een van de mogelijkheden."),
     ],
 )
 async def test_foutmelding_staat_in_het_nederlands_bij_het_veld(client: AsyncClient, veld: str, waarde, melding: str):

@@ -1,55 +1,133 @@
 {% extends "layout.html" %}
-{% block kop %}
-    <h1 class="mb-1">Diensten</h1>
-    <p class="text-body-secondary mb-4">Festival in het weekend · {{ totaal }} vrijwilligers aangemeld</p>
-{% endblock kop %}
+{% import "velden.html" as velden %}
+{% macro plek(dienst, kunnen, eerste) %}
+    <a class="vrije-plek" href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-paneel data-plek data-focus="plek-{{ dienst.id }}"><span class="plus" aria-hidden="true">+</span><span data-plektekst>Vrije plek</span><span class="visually-hidden"> op {{ dienst.naam }}</span>{% if eerste %}<small class="{% if kunnen %}visually-hidden{% endif %}">{% if kunnen %}, {{ kunnen }} {{ "kan" if kunnen == 1 else "kunnen" }} erbij{% else %}Niemand kan erbij{% endif %}</small>{% endif %}</a>
+{% endmacro %}
 {% block content %}
-    {% for dag, regels in per_dag.items() %}
-        <section class="content-section mb-4">
-            <h2 class="h5 kaart-kop">{{ dag | capitalize }}</h2>
-            <ul class="list-group list-group-flush rounded-bottom">
-                {% for regel in regels %}
-                    {% set dienst = regel.dienst %}
-                    <li class="list-group-item px-4 py-3">
-                        <div class="d-flex flex-column flex-sm-row gap-1 gap-sm-3">
-                            <span class="dienst-tijd text-body-secondary">{{ dienst.tijd }}</span>
-                            <div class="flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-baseline gap-2">
-                                    <a class="article-title fw-semibold" href="{{ url_for('dienst', dienst_id=dienst.id) }}">{{ dienst.naam }}</a>
-                                    {% if dienst.status == "vol" %}<span class="badge text-bg-secondary">Vol</span>{% endif %}
-                                </div>
-                                <small class="text-body-secondary">
-                                    Vanaf {{ dienst.minimale_leeftijd }} jaar{% if dienst.ehbo_nodig %} · EHBO-diploma nodig{% endif %}
-                                </small>
-                                {% if dienst.status == "vol" %}
-                                    <small class="d-block text-body-secondary mt-2">Deze dienst is vol.</small>
-                                {% elif totaal %}
-                                    <div class="progress-stacked indeling-balk mt-2">
-                                        {% for uitkomst, aantal in regel.telling.items() if aantal %}
-                                            <div class="progress"
-                                                 role="progressbar"
-                                                 aria-label="{{ uitkomst }}"
-                                                 aria-valuenow="{{ aantal }}"
-                                                 aria-valuemin="0"
-                                                 aria-valuemax="{{ totaal }}"
-                                                 style="width: {{ aantal / totaal * 100 }}%">
-                                                <div class="progress-bar bg-{{ KLEUR[uitkomst] }}"></div>
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                    <small class="d-block text-body-secondary mt-1">
-                                        {%- for uitkomst, aantal in regel.telling.items() if aantal -%}
-                                            {{ aantal }} {{ KORT[uitkomst][0] if aantal == 1 else KORT[uitkomst][1] }}{% if not loop.last %} · {% endif %}
-                                        {%- endfor -%}
-                                    </small>
-                                {% else %}
-                                    <small class="d-block text-body-secondary mt-2">Er zijn nog geen vrijwilligers aangemeld.</small>
-                                {% endif %}
-                            </div>
-                        </div>
+    <div class="werkbalk">
+        <div class="stand" data-ververs="stand" data-vrij="{{ vrij }}">
+            <h1 tabindex="-1">{% if vrij %}Nog {{ vrij }} {{ "plek" if vrij == 1 else "plekken" }} vrij{% else %}Het rooster is vol{% endif %}</h1>
+            {% if vrij %}<p>Klik op een vrije plek, of sleep er iemand heen.</p>{% endif %}
+        </div>
+        <div class="schakelaar" role="group" aria-label="Weergave">
+            <button type="button" data-weergave="dagen" aria-pressed="true">Dagen</button>
+            <button type="button" data-weergave="tijdlijn" aria-pressed="false">Tijdlijn</button>
+        </div>
+        <div data-ververs="vullen">
+            {% if vrij %}<button class="btn btn-primary" type="button" data-voorstel data-focus="voorstel">{{ velden.icoon("magic") }} Vul automatisch</button>{% endif %}
+        </div>
+    </div>
+    <div class="planning">
+        <section class="mensen" aria-labelledby="mensenkop">
+            <div class="mensen-kop">
+                <h2 id="mensenkop">Vrijwilligers</h2>
+                <label class="visually-hidden" for="zoeken">Zoek op naam of team</label>
+                <input class="form-control" type="search" id="zoeken" placeholder="Zoek op naam of team" autocomplete="off">
+            </div>
+            <ul class="mensen-lijst" data-ververs="mensen">
+                {% for vrijwilliger in vrijwilligers %}
+                    <li class="mens" data-zoektekst="{{ vrijwilliger.naam | lower }} {{ vrijwilliger.team }}">
+                        <button class="mens-kies" type="button" draggable="true" aria-pressed="false" data-mens="{{ vrijwilliger.id }}" data-naam="{{ vrijwilliger.naam }}" data-focus="mens-{{ vrijwilliger.id }}">
+                            <span>{{ vrijwilliger.naam }}</span>
+                            <small>{% if vrijwilliger.geboortedatum %}{{ rooster.uren_van(vrijwilliger) }} uur{% else %}<mark>Geboortedatum ontbreekt</mark>{% endif %}</small>
+                        </button>
+                        <a class="mens-wijzig" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster data-focus="wijzig-{{ vrijwilliger.id }}" title="Gegevens wijzigen">{{ velden.icoon("pencil") }}<span class="visually-hidden">Wijzig {{ vrijwilliger.naam }}</span></a>
                     </li>
+                {% else %}
+                    <li class="p-3">Er zijn nog geen vrijwilligers aangemeld.</li>
                 {% endfor %}
             </ul>
         </section>
-    {% endfor %}
+        <div id="rooster" data-toon="dagen">
+            <div class="rooster" data-ververs="rooster">
+                {% for dag, regels in per_dag.items() %}
+                    {% set vrij_op_dag = regels | sum(attribute="vrij") %}
+                    <section class="rooster-dag">
+                        <h2>{{ dag | capitalize }} <span>{% if vrij_op_dag %}{{ vrij_op_dag }} vrij{% else %}Alles vol{% endif %}</span></h2>
+                        {% for regel in regels %}
+                            {% set dienst = regel.dienst %}
+                            <article class="dienst {% if not regel.vrij %}vol{% endif %}" data-dienst="{{ dienst.id }}">
+                                <div class="dienst-kop">
+                                    <h3><a href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-paneel data-focus="dienst-{{ dienst.id }}">{{ dienst.naam }}</a></h3>
+                                    <span class="telling" aria-hidden="true">{{ regel.ingeroosterd | length }}/{{ dienst.aantal_nodig }}</span>
+                                    <span class="visually-hidden">{{ regel.ingeroosterd | length }} van {{ dienst.aantal_nodig }} ingeroosterd</span>
+                                    <div class="tijd">{{ dienst.tijd }}{{ velden.eis_kort(dienst) }}</div>
+                                </div>
+                                <ul class="dienst-plekken">
+                                    {% for vrijwilliger in regel.ingeroosterd %}
+                                        <li data-staat="{{ dienst.id }}-{{ vrijwilliger.id }}">
+                                            <a class="dienst-naam" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster data-focus="naam-{{ dienst.id }}-{{ vrijwilliger.id }}">{{ vrijwilliger.naam }}</a>
+                                            <button class="eraf" type="button" title="Haal van de dienst" aria-label="Haal {{ vrijwilliger.naam }} van {{ dienst.naam }}" data-afhalen="{{ dienst.id }}" data-vrijwilliger="{{ vrijwilliger.id }}" data-melding="{{ vrijwilliger.naam }} is van {{ dienst.naam }} gehaald.">{{ velden.icoon("x-lg") }}</button>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                {% if regel.vrij %}
+                                    <div class="dienst-open">
+                                        {% for _ in range(regel.vrij) %}{{ plek(dienst, regel.kunnen, loop.first) }}{% endfor %}
+                                        <p class="dienst-reden" hidden></p>
+                                    </div>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </section>
+                {% endfor %}
+            </div>
+            <div class="tijdlijn" data-ververs="tijdlijn">
+                {# De tijdlijn loopt van 08:00 tot 02:00 de volgende dag: 18 uur. #}
+                <div class="tijdlijn-uren" aria-hidden="true">{% for uur in range(8, 26, 2) %}<span>{{ "%02d:00" | format(uur % 24) }}</span>{% endfor %}</div>
+                {% for dag, regels in per_dag.items() %}
+                    <section class="tijdlijn-dag">
+                        <h2>{{ dag.split()[0] | capitalize }}<br>{{ dag.split()[1:] | join(" ") }}</h2>
+                        <div class="tijdlijn-vlak">
+                            {% for regel in regels %}
+                                {% set dienst = regel.dienst %}
+                                <article class="blok {% if not regel.vrij %}vol{% endif %}" data-dienst="{{ dienst.id }}" style="margin-left: {{ ((dienst.begin.hour - 8) / 18 * 100) | round(2) }}%; width: {{ (dienst.uren / 18 * 100) | round(2) }}%">
+                                    <div class="blok-kop">
+                                        <h3><a href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-paneel>{{ dienst.naam }}</a></h3>
+                                        <span class="tijd">{{ dienst.tijd }}</span>
+                                    </div>
+                                    <div class="blok-plekken">
+                                        {% for vrijwilliger in regel.ingeroosterd %}
+                                            <a class="blok-naam" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster title="{{ vrijwilliger.naam }}">{{ vrijwilliger.naam.split()[0] }}<span class="visually-hidden"> {{ vrijwilliger.naam.split()[1:] | join(" ") }}</span></a>
+                                        {% endfor %}
+                                        {% for _ in range(regel.vrij) %}{{ plek(dienst, regel.kunnen, false) }}{% endfor %}
+                                    </div>
+                                    <p class="dienst-reden" hidden></p>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endfor %}
+            </div>
+            <details class="regels">
+                <summary>De regels voor het inroosteren</summary>
+                {% include "regels.html" %}
+            </details>
+        </div>
+    </div>
+    <div class="actiebalk" id="keuze" role="status" hidden>
+        <span><strong data-keuzenaam></strong>: klik op een blauwe plek</span>
+        <button class="btn btn-balk" type="button" data-stoppen>Stoppen</button>
+    </div>
+    <div class="actiebalk" id="voorstelbalk" role="status" hidden>
+        <span data-voorsteltekst></span>
+        <button class="btn btn-balk-vol" type="button" data-overnemen>Overnemen</button>
+        <button class="btn btn-balk" type="button" data-annuleren>Annuleren</button>
+    </div>
+    <div class="offcanvas offcanvas-start" id="paneel" tabindex="-1" data-bs-scroll="true" data-bs-backdrop="false" aria-label="Details">
+        <button type="button" class="btn-close paneel-dicht" data-bs-dismiss="offcanvas" aria-label="Sluiten"></button>
+        <div class="offcanvas-body" data-inhoud></div>
+    </div>
+    <div class="modal fade" id="venster" tabindex="-1" aria-label="Vrijwilliger wijzigen">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <button type="button" class="btn-close paneel-dicht" data-bs-dismiss="modal" aria-label="Sluiten"></button>
+                <div class="modal-body" data-inhoud></div>
+            </div>
+        </div>
+    </div>
 {% endblock content %}
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" integrity="sha384-sPwMflxqfAN+Q5mvlkLmHiX3PORGbZSXHiSGPTXT9VHCD/AB+b+r+vJWsqprv+7k" crossorigin="anonymous" defer></script>
+    <script type="module" src="{{ statisch('js/rooster.js') }}"></script>
+{% endblock scripts %}

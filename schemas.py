@@ -1,5 +1,7 @@
 import re
 from collections.abc import Sequence
+from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -10,16 +12,32 @@ class VrijwilligerBase(BaseModel):
     naam: str = Field(min_length=1, max_length=100)
     email: EmailStr = Field(max_length=120)
     team: str = Field(min_length=1, max_length=20)
-    leeftijd: int | None = Field(default=None, ge=0)
-    heeft_ehbo: bool = False
+    geboortedatum: date | None = None
+    ehbo: Literal["ja", "nee", "onbekend"] = "onbekend"
 
     @field_validator("team")
     @classmethod
     def team_in_kleine_letters(cls, team: str) -> str:
         return team.lower()
 
+    @field_validator("geboortedatum")
+    @classmethod
+    def geboortedatum_niet_in_de_toekomst(cls, geboortedatum: date | None) -> date | None:
+        if geboortedatum and geboortedatum > date.today():
+            raise ValueError("Deze datum ligt in de toekomst.")
+        return geboortedatum
+
 
 class VrijwilligerCreate(VrijwilligerBase):
+    @field_validator("geboortedatum")
+    @classmethod
+    def geboortejaar_is_volledig(cls, geboortedatum: date | None) -> date | None:
+        if geboortedatum and geboortedatum.year < 1900:
+            raise ValueError("Klopt het jaar? Vul vier cijfers in, zoals 1998.")
+        return geboortedatum
+
+
+class VrijwilligerUpdate(VrijwilligerCreate):
     pass
 
 
@@ -57,18 +75,30 @@ class DienstResponse(BaseModel):
 
     id: str
     naam: str
-    dag: str
-    tijd: str
+    begin: datetime
+    einde: datetime
     wanneer: str
+    aantal_nodig: int
     minimale_leeftijd: int
     ehbo_nodig: bool
-    status: str
 
 
 class DienstBeoordeling(BaseModel):
+    dienst_id: str
     dienst: str
     uitkomst: str
     reden: str
+
+
+class InroosteringCreate(BaseModel):
+    vrijwilliger_id: int
+
+
+class InroosteringResponse(BaseModel):
+    dienst_id: str
+    dienst: str
+    vrijwilliger_id: int
+    vrijwilliger: str
 
 
 class Indeling(BaseModel):
@@ -84,6 +114,10 @@ MELDINGEN = {
     "int_parsing": "Vul een heel getal in.",
     "int_type": "Vul een heel getal in.",
     "int_from_float": "Vul een heel getal in, zonder komma.",
+    "date_type": "Vul een geldige datum in.",
+    "date_parsing": "Vul een geldige datum in.",
+    "date_from_datetime_parsing": "Vul een geldige datum in.",
+    "date_from_datetime_inexact": "Vul een geldige datum in.",
     "bool_parsing": "Kies ja of nee.",
     "bool_type": "Kies ja of nee.",
     "greater_than_equal": "Dit moet minstens {ge} zijn.",

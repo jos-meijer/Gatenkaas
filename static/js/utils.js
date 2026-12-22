@@ -1,24 +1,40 @@
-export async function verstuurFormulier(formulier, url, method, gegevens) {
-  wisFouten(formulier);
-  const knop = formulier.querySelector("[type=submit]");
-  knop.disabled = true;
+export async function verstuur(url, method, gegevens) {
   try {
     const response = await fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(gegevens),
     });
-    const data = await response.json().catch(() => ({}));
-    if (response.ok) {
-      return data;
-    }
-    toonFouten(formulier, data);
+    return { ok: response.ok, data: await response.json().catch(() => ({})) };
   } catch {
-    toonAlgemeneFout(formulier, "Er is geen verbinding met de server. Probeer het opnieuw.");
-  } finally {
-    knop.disabled = false;
+    return { ok: false, data: { detail: "Er is geen verbinding met de server. Probeer het opnieuw." } };
   }
+}
+
+export async function verstuurFormulier(formulier, url, method, gegevens) {
+  wisFouten(formulier);
+  // Een half ingevulde datum is voor de browser leeg. Zonder deze controle zou de datum ongemerkt verdwijnen.
+  const half = [...formulier.elements].filter((veld) => veld.validity?.badInput);
+  if (half.length) {
+    toonFouten(formulier, {
+      detail: half.map((veld) => ({ loc: [veld.name], msg: "Vul de hele datum in: dag, maand en jaar." })),
+    });
+    return null;
+  }
+  const knop = formulier.querySelector("[type=submit]");
+  knop.disabled = true;
+  const { ok, data } = await verstuur(url, method, gegevens);
+  knop.disabled = false;
+  if (ok) {
+    return data;
+  }
+  toonFouten(formulier, data);
   return null;
+}
+
+export function vrijwilligerUit(formulier) {
+  const gegevens = Object.fromEntries(new FormData(formulier));
+  return { ...gegevens, geboortedatum: gegevens.geboortedatum || null };
 }
 
 export function wisFouten(formulier) {
@@ -26,9 +42,17 @@ export function wisFouten(formulier) {
   const algemeen = formulier.querySelector("[data-formulierfout]");
   algemeen.textContent = "";
   algemeen.classList.add("d-none");
+  algemeen.classList.replace("alert-warning", "alert-danger");
 }
 
 function toonFouten(formulier, fout) {
+  if (fout.detail?.bevestigen) {
+    formulier.dataset.bevestigd = "true";
+    formulier.querySelector("[type=submit]").textContent = "Toch opslaan";
+    toonAlgemeneFout(formulier, fout.detail.melding);
+    formulier.querySelector("[data-formulierfout]").classList.replace("alert-danger", "alert-warning");
+    return;
+  }
   if (!Array.isArray(fout.detail)) {
     toonAlgemeneFout(formulier, typeof fout.detail === "string" ? fout.detail : "Er ging iets mis. Probeer het opnieuw.");
     return;

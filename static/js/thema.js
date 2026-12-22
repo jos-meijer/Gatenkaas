@@ -1,24 +1,49 @@
-const themaTekst = { light: "🌝 Licht", dark: "🌚 Donker", auto: "🌗 Auto" };
+// Dit script staat in de <head>, zodat de pagina niet eerst in het verkeerde thema verschijnt.
+const SLEUTEL = "crewplanner-thema";
+const systeemIsDonker = window.matchMedia("(prefers-color-scheme: dark)");
 
-function zetThema(thema) {
-  if (thema === "auto") {
-    const donker = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.setAttribute("data-bs-theme", donker ? "dark" : "light");
-  } else {
-    document.documentElement.setAttribute("data-bs-theme", thema);
-  }
+function gekozenThema() {
   try {
-    localStorage.setItem("theme", thema);
-  } catch {}
-  document.getElementById("bd-theme-text").textContent = themaTekst[thema];
+    return localStorage.getItem(SLEUTEL);
+  } catch {
+    return null;
+  }
 }
 
-document.querySelectorAll("[data-bs-theme-value]").forEach((knop) => {
-  knop.addEventListener("click", () => zetThema(knop.getAttribute("data-bs-theme-value")));
+function bewaarThema(thema) {
+  try {
+    localStorage.setItem(SLEUTEL, thema);
+  } catch {
+    // Zonder opslag geldt de keuze alleen voor deze pagina.
+  }
+}
+
+function toonThema(thema) {
+  document.documentElement.dataset.bsTheme = thema;
+  const knop = document.getElementById("themaknop");
+  if (knop) {
+    knop.setAttribute("aria-label", thema === "dark" ? "Licht thema" : "Donker thema");
+    knop.querySelector("i").className = thema === "dark" ? "bi bi-sun" : "bi bi-moon";
+  }
+}
+
+function themaVanSysteem() {
+  return systeemIsDonker.matches ? "dark" : "light";
+}
+
+toonThema(gekozenThema() ?? themaVanSysteem());
+
+systeemIsDonker.addEventListener("change", () => {
+  if (!gekozenThema()) {
+    toonThema(themaVanSysteem());
+  }
 });
 
-let opgeslagen = "auto";
-try {
-  opgeslagen = localStorage.getItem("theme") || "auto";
-} catch {}
-zetThema(opgeslagen);
+document.addEventListener("DOMContentLoaded", () => {
+  toonThema(document.documentElement.dataset.bsTheme);
+  document.getElementById("themaknop").addEventListener("click", () => {
+    const thema = document.documentElement.dataset.bsTheme === "dark" ? "light" : "dark";
+    bewaarThema(thema);
+    toonThema(thema);
+  });
+});
