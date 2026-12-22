@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% import "velden.html" as velden %}
 {% macro plek(dienst, kunnen, eerste) %}
-    <a class="vrije-plek" href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-paneel data-plek data-focus="plek-{{ dienst.id }}"><span class="plus" aria-hidden="true">+</span><span data-plektekst>Vrije plek</span><span class="visually-hidden"> op {{ dienst.naam }}</span>{% if eerste %}<small class="{% if kunnen %}visually-hidden{% endif %}">{% if kunnen %}, {{ kunnen }} {{ "kan" if kunnen == 1 else "kunnen" }} erbij{% else %}Niemand kan erbij{% endif %}</small>{% endif %}</a>
+    <a class="vrije-plek" href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-venster data-plek data-focus="plek-{{ dienst.id }}"><span class="plus" aria-hidden="true">+</span><span data-plektekst>Vrije plek</span><span class="visually-hidden"> op {{ dienst.naam }}</span>{% if eerste %}<small class="{% if kunnen %}visually-hidden{% endif %}">{% if kunnen %}, {{ kunnen }} {{ "kan" if kunnen == 1 else "kunnen" }} erbij{% else %}Niemand kan erbij{% endif %}</small>{% endif %}</a>
 {% endmacro %}
 {% block content %}
     <div class="werkbalk">
@@ -49,7 +49,7 @@
                             {% set dienst = regel.dienst %}
                             <article class="dienst {% if not regel.vrij %}vol{% endif %}" data-dienst="{{ dienst.id }}">
                                 <div class="dienst-kop">
-                                    <h3><a href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-paneel data-focus="dienst-{{ dienst.id }}">{{ dienst.naam }}</a></h3>
+                                    <h3><a href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-venster data-focus="dienst-{{ dienst.id }}">{{ dienst.naam }}</a></h3>
                                     <span class="telling" aria-hidden="true">{{ regel.ingeroosterd | length }}/{{ dienst.aantal_nodig }}</span>
                                     <span class="visually-hidden">{{ regel.ingeroosterd | length }} van {{ dienst.aantal_nodig }} ingeroosterd</span>
                                     <div class="tijd">{{ dienst.tijd }}{{ velden.eis_kort(dienst) }}</div>
@@ -84,12 +84,12 @@
                                 {% set dienst = regel.dienst %}
                                 <article class="blok {% if not regel.vrij %}vol{% endif %}" data-dienst="{{ dienst.id }}" style="margin-left: {{ ((dienst.begin.hour - 8) / 18 * 100) | round(2) }}%; width: {{ (dienst.uren / 18 * 100) | round(2) }}%">
                                     <div class="blok-kop">
-                                        <h3><a href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-paneel>{{ dienst.naam }}</a></h3>
+                                        <h3><a href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-venster data-focus="dienst-{{ dienst.id }}">{{ dienst.naam }}</a></h3>
                                         <span class="tijd">{{ dienst.tijd }}</span>
                                     </div>
                                     <div class="blok-plekken">
                                         {% for vrijwilliger in regel.ingeroosterd %}
-                                            <a class="blok-naam" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster title="{{ vrijwilliger.naam }}">{{ vrijwilliger.naam.split()[0] }}<span class="visually-hidden"> {{ vrijwilliger.naam.split()[1:] | join(" ") }}</span></a>
+                                            <a class="blok-naam" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster data-focus="naam-{{ dienst.id }}-{{ vrijwilliger.id }}" title="{{ vrijwilliger.naam }}">{{ vrijwilliger.naam.split()[0] }}<span class="visually-hidden"> {{ vrijwilliger.naam.split()[1:] | join(" ") }}</span></a>
                                         {% endfor %}
                                         {% for _ in range(regel.vrij) %}{{ plek(dienst, regel.kunnen, false) }}{% endfor %}
                                     </div>
@@ -115,20 +115,5 @@
         <button class="btn btn-balk-vol" type="button" data-overnemen>Overnemen</button>
         <button class="btn btn-balk" type="button" data-annuleren>Annuleren</button>
     </div>
-    <div class="offcanvas offcanvas-start" id="paneel" tabindex="-1" data-bs-scroll="true" data-bs-backdrop="false" aria-label="Details">
-        <button type="button" class="btn-close paneel-dicht" data-bs-dismiss="offcanvas" aria-label="Sluiten"></button>
-        <div class="offcanvas-body" data-inhoud></div>
-    </div>
-    <div class="modal fade" id="venster" tabindex="-1" aria-label="Vrijwilliger wijzigen">
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-            <div class="modal-content">
-                <button type="button" class="btn-close paneel-dicht" data-bs-dismiss="modal" aria-label="Sluiten"></button>
-                <div class="modal-body" data-inhoud></div>
-            </div>
-        </div>
-    </div>
+    {% include "venster.html" %}
 {% endblock content %}
-{% block scripts %}
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" integrity="sha384-sPwMflxqfAN+Q5mvlkLmHiX3PORGbZSXHiSGPTXT9VHCD/AB+b+r+vJWsqprv+7k" crossorigin="anonymous" defer></script>
-    <script type="module" src="{{ statisch('js/rooster.js') }}"></script>
-{% endblock scripts %}

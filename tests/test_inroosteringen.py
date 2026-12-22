@@ -23,7 +23,7 @@ async def test_startpagina_toont_hoeveel_mensen_er_zijn_ingeroosterd(client: Asy
     sanne = await voeg_vrijwilliger_toe(client, naam="Sanne")
     await rooster_in(client, "bar-vrijdagavond", sanne)
 
-    response = await client.get("/")
+    response = await client.get("/rooster")
 
     assert "1 van 3 ingeroosterd" in response.text
 
@@ -158,6 +158,6 @@ async def test_verwijderde_vrijwilliger_staat_niet_meer_op_het_rooster(client: A
 
     await client.delete(f"/api/vrijwilligers/{sanne['id']}")
 
-    response = await client.get("/")
+    response = await client.get("/rooster")
     assert response.status_code == 200
     assert "1 van 3 ingeroosterd" not in response.text

@@ -47,7 +47,8 @@ De pagina's halen hun data zelf uit de database.
 
 | Pad                                       | Wat                                                                                                      |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `/`                                       | Het rooster per dag, met de vrijwilligers ernaast. Hier rooster je in, met klikken of slepen |
+| `/`                                       | Het overzicht: per dag de vrije plekken, en wie nog een geboortedatum mist |
+| `/rooster`                                | Het rooster per dag, met de vrijwilligers ernaast. Hier rooster je in, met klikken of slepen |
 | `/diensten/{id}`                          | Wie er staat, wie er kan, wie niet en waarom                                                             |
 | `/vrijwilligers` en `/vrijwilligers/{id}` | Alle vrijwilligers, en per vrijwilliger de gegevens en de diensten                                       |
 | `/teams/{naam}`                           | De vrijwilligers van één team. Hier voeg je teams toe, wijzig je teams en verwijder je teams             |
@@ -74,7 +75,11 @@ De regels gelden in deze volgorde, en de eerste die geldt bepaalt de uitkomst:
 
 ## Hoe het rooster zich ververst
 
-Alle regels staan in Python en alle opmaak in de templates. Na elke actie haalt `static/js/inroosteren.js` de pagina opnieuw op, en vervangt alleen de delen met `data-ververs`. Een dienst opent links in een paneel, met het rooster ernaast. Een vrijwilliger opent in een venster in het midden. Allebei tonen ze het deel met `data-paneelinhoud` van de gewone pagina. Zonder JavaScript zijn het gewone links. Het rooster staat twee keer op de pagina, als dagen en als tijdlijn. De planner kiest welke zichtbaar is.
+Alle regels staan in Python en alle opmaak in de templates. Na elke actie haalt `static/js/inroosteren.js` de pagina opnieuw op, en vervangt alleen de delen met `data-ververs`. Een dienst en een vrijwilliger openen in hetzelfde venster in het midden. Dat toont het deel met `data-vensterinhoud` van de gewone pagina. Zonder JavaScript zijn het gewone links. Het rooster staat twee keer op de pagina, als dagen en als tijdlijn. De planner kiest welke zichtbaar is.
+
+## Hoe je van pagina wisselt
+
+Turbo haalt een pagina al op als de muis op de link staat, en wisselt daarna alleen de inhoud. Het tabblad laat daardoor geen laadrondje zien. `static/js/app.js` start na elke wissel de scripts van de pagina.
 
 ## Stand van zaken
 
@@ -92,6 +97,7 @@ Dit werkt al.
 - [x] Het eigen rooster van een vrijwilliger kopiëren als tekst (E10), met `regels/bericht.py`
 - [x] Het rooster exporteren (E11), met `regels/exporteren.py`
 - [x] Een link naar het eigen rooster (E12), met `regels/bericht.py` en `docs/mijn-diensten/`
+- [x] Een overzicht als startpagina (E13), met `templates/overzicht.html`
 
 ## Nog open
 

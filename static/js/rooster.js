@@ -1,20 +1,33 @@
-import { meld, roosterAllenIn, roosterIn, sluitMelding, sluitPaneel } from "./inroosteren.js";
+import { meld, roosterAllenIn, roosterIn, sluitMelding, sluitVenster } from "./inroosteren.js";
 
 const KAN = "Kan ingedeeld worden";
-const keuze = document.getElementById("keuze");
-const zoeken = document.getElementById("zoeken");
-const voorstelbalk = document.getElementById("voorstelbalk");
-const rooster = document.getElementById("rooster");
 const WEERGAVE = "gatenkaas-weergave";
+let keuze = null;
+let zoeken = null;
+let voorstelbalk = null;
+let rooster = null;
 let gekozen = null;
 let voorstel = [];
+
+export function start() {
+  keuze = document.getElementById("keuze");
+  zoeken = document.getElementById("zoeken");
+  voorstelbalk = document.getElementById("voorstelbalk");
+  rooster = document.getElementById("rooster");
+  gekozen = null;
+  voorstel = [];
+  if (rooster) {
+    zoeken.addEventListener("input", zoek);
+    toonWeergave(localStorage.getItem(WEERGAVE) === "tijdlijn" ? "tijdlijn" : "dagen");
+  }
+}
 
 async function kies(knop) {
   const { mens: id, naam } = knop.dataset;
   stopVoorstel();
   sluitMelding();
   gekozen = { id, naam, beoordelingen: [] };
-  sluitPaneel();
+  sluitVenster();
   await toonKeuze();
 }
 
@@ -61,9 +74,13 @@ function toonBeoordeling(dienst) {
 
 async function vraagVoorstel() {
   stop();
-  sluitPaneel();
+  sluitVenster();
   sluitMelding();
+  const pagina = rooster;
   const response = await fetch("/api/diensten/voorstel").catch(() => null);
+  if (pagina !== rooster) {
+    return;
+  }
   if (!response?.ok) {
     meld("Het voorstel kon niet worden gemaakt. Probeer het opnieuw.");
     return;
@@ -133,7 +150,7 @@ function zoek() {
   }
 }
 
-// Met capture gaat dit voor de klik in inroosteren.js, die anders het paneel opent.
+// Met capture gaat dit voor de klik in inroosteren.js, die anders het venster opent.
 document.addEventListener(
   "click",
   (event) => {
@@ -161,7 +178,7 @@ document.addEventListener(
       event.preventDefault();
       event.stopPropagation();
       zetGekozenOp(plek.closest("[data-dienst]"));
-    } else if (event.target.closest("a[data-paneel], a[data-venster], [data-afhalen]")) {
+    } else if (event.target.closest("a[data-venster], [data-afhalen]")) {
       stopVoorstel();
       if (gekozen) {
         stop();
@@ -220,11 +237,10 @@ document.addEventListener("dragend", () => {
 });
 
 document.addEventListener("ververst", () => {
-  zoek();
+  if (rooster) {
+    zoek();
+  }
   if (gekozen) {
     toonKeuze();
   }
 });
-
-zoeken.addEventListener("input", zoek);
-toonWeergave(localStorage.getItem(WEERGAVE) === "tijdlijn" ? "tijdlijn" : "dagen");

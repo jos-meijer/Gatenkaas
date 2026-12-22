@@ -21,7 +21,7 @@ Het festival en alle gegevens in de app zijn verzonnen.
 
 Stel, je hebt een weekend lang mensen nodig achter de bar, bij de kassa en op de EHBO-post. Je probeert een rooster-app, maar daar heb je vooral gezeik mee. Iedereen moet de app installeren en een account maken, en de helft doet dat niet. Dus zit je weer in Excel met een groepsapp ernaast. Op vrijdagavond staat er iemand van 17 achter de bar, en iemand anders is op twee plekken tegelijk ingedeeld.
 
-Dit gebeurt ook bij grote organisaties. Het Rode Kruis plande zijn vrijwilligers voor evenementen grotendeels met oude programma's en Excel, en [volgens Consultancy.nl](https://www.consultancy.nl/nieuws/61637/rode-kruis-moderniseert-it-systeem-voor-vrijwilligersplanning) was dat "tijdrovend en ook nog eens foutgevoelig".
+Dit gebeurt ook bij grote organisaties. Het Rode Kruis plande zijn vrijwilligers voor evenementen als de Nijmeegse Vierdaagse met oude programma's en Excel. Vakblad [Dutch IT Channel](https://www.dutchitchannel.nl/news/666566/rode-kruis-moderniseert-vrijwilligersplanning-met-outsystems-oplossing-voor-nijmeegse-4daagse) noemde dat in 2025 "een tijdrovende puzzel, die grotendeels handmatig werd opgelost".
 
 ## Zelf proberen
 
@@ -39,7 +39,7 @@ uv run fastapi dev main.py
 
 Open daarna http://127.0.0.1:8000 en probeer dit eens:
 
-- Klik op Milan. Je ziet dan bij elke dienst of Milan kan, en anders waarom niet.
+- Klik bovenaan op Rooster en dan op Milan. Je ziet dan bij elke dienst of Milan kan, en anders waarom niet.
 - Klik op "Vul automatisch" en daarna op "Overnemen".
 - Klik op het potlood bij Daan en dan op "Genereer link". Open de link, en je ziet wat Daan op de telefoon ziet. Hoe je die link [overal laat werken](docs/installeren.md#de-link-voor-vrijwilligers-overal-laten-werken), staat bij de installatie.
 
@@ -66,7 +66,7 @@ Alle eisen en besluiten staan in [docs/eisen.md](docs/eisen.md). Hoe het uiterli
 
 ## Wanneer ik dit niet zou doen
 
-Voor jezelf of voor een paar mensen die elkaar kennen vind ik dit prima. Moet je app online staan, met accounts, betalingen of gegevens van klanten, dan heb je iemand nodig die de beveiliging snapt en de app blijft onderhouden. Beveiligingsbedrijf Veracode liet meer dan 100 AI-modellen code schrijven, en in [45 procent van de gevallen](https://www.helpnetsecurity.com/2025/08/07/create-ai-code-security-risks/) zat er een beveiligingsfout in. Veracode verkoopt zelf oplossingen daarvoor, dus houd dat in je achterhoofd.
+Voor jezelf of voor een paar mensen die elkaar kennen vind ik dit prima. Moet je app online staan, met accounts, betalingen of gegevens van klanten, dan heb je iemand nodig die de beveiliging snapt en de app blijft onderhouden.
 
 Gatenkaas heeft zelf ook geen login. Wie de app kan openen, kan alles bekijken en aanpassen. Oefen daarom met verzonnen gegevens, want met echte vrijwilligers heb je [te maken met de AVG](https://www.kvk.nl/wetten-en-regels/ga-als-vereniging-goed-om-met-privacy-en-avg/).
 

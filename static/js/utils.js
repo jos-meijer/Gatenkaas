@@ -66,6 +66,10 @@ export function toonFouten(formulier, fout) {
       veld.classList.add("is-invalid");
       veld.setAttribute("aria-invalid", "true");
       melding.textContent = msg;
+      // Zo leest een schermlezer de fout voor bij het veld waar hij over gaat.
+      melding.id ||= `${veld.id}-fout`;
+      veld.dataset.uitleg ??= veld.getAttribute("aria-describedby") ?? "";
+      veld.setAttribute("aria-describedby", `${melding.id} ${veld.dataset.uitleg}`.trim());
       veld.addEventListener("input", () => wisVeldfout(veld), { once: true });
     } else {
       overig.push(msg);
@@ -80,6 +84,11 @@ export function toonFouten(formulier, fout) {
 function wisVeldfout(veld) {
   veld.classList.remove("is-invalid");
   veld.removeAttribute("aria-invalid");
+  if (veld.dataset.uitleg) {
+    veld.setAttribute("aria-describedby", veld.dataset.uitleg);
+  } else {
+    veld.removeAttribute("aria-describedby");
+  }
 }
 
 function toonAlgemeneFout(formulier, tekst) {

@@ -35,7 +35,7 @@ Elke eis heeft een reden en een acceptatiecriterium. Aan het acceptatiecriterium
 Zo weet de planner waar het werk ligt.
 
 - **Gegeven** een dienst waarvoor 3 mensen nodig zijn en waarop er 1 is ingeroosterd
-- **Als** de planner de startpagina opent
+- **Als** de planner het rooster opent
 - **Dan** staat er bij die dienst "1 van 3 ingeroosterd"
 
 Status: gebouwd
@@ -165,6 +165,19 @@ Een vrijwilliger ziet het eigen rooster zonder app of account, en de computer va
 - **En** ziet Daan met die link overal op de telefoon alleen de eigen twee diensten, met dag, tijd en naam
 
 De link laat het rooster zien van het moment waarop hij is gemaakt, en die datum staat op de pagina. Verandert het rooster, dan stuurt de planner een nieuwe link. In de link staan alleen de voornaam, de datum en de diensten. Wie de link krijgt, kan hem lezen, ook als die is doorgestuurd. Aanpassen in Gatenkaas kan er niet mee.
+
+Status: gebouwd
+
+### E13. Een overzicht als startpagina
+
+De planner ziet zo meteen wat er nog moet gebeuren.
+
+- **Gegeven** een rooster met 10 vrije plekken, en een vrijwilliger zonder geboortedatum
+- **Als** de planner Gatenkaas opent
+- **Dan** staat er per dag hoeveel plekken er vrij zijn, en welke vrijwilliger nog gegevens mist
+- **En** is alles aan te klikken, zodat de planner het meteen kan oplossen
+
+Het rooster heeft een eigen plek in het menu, naast Vrijwilligers en Teams. Een onbekend EHBO-diploma telt als nee, en staat daarom niet op het overzicht.
 
 Status: gebouwd
 

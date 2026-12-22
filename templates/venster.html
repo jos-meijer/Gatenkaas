@@ -1,0 +1,10 @@
+{% import "velden.html" as velden %}
+<div class="modal fade" id="venster" tabindex="-1" aria-label="Details">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <button type="button" class="btn-close venster-dicht" data-bs-dismiss="modal" aria-label="Sluiten"></button>
+            <button type="button" class="btn btn-outline-secondary btn-sm venster-terug" data-terug hidden>{{ velden.icoon("arrow-left") }} Terug naar <span></span></button>
+            <div class="modal-body" data-inhoud></div>
+        </div>
+    </div>
+</div>

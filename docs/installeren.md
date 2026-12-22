@@ -71,9 +71,9 @@ uv run python populate_db.py
 uv run fastapi dev main.py
 ```
 
-Open daarna http://127.0.0.1:8000. Op http://127.0.0.1:8000/docs zie en probeer je de API. Als alles goed gaat, zie je deze pagina.
+Open daarna http://127.0.0.1:8000. Op http://127.0.0.1:8000/docs zie en probeer je de API. Als alles goed gaat, zie je het overzicht. Klik je op Rooster, dan zie je deze pagina.
 
-![De startpagina van Gatenkaas met de diensten per dag](startpagina.png)
+![Het rooster van Gatenkaas met de diensten per dag](startpagina.png)
 
 Laat de terminal met `fastapi dev` open terwijl je werkt, en start de agent in een tweede terminal in dezelfde map. De app laadt zichzelf opnieuw na elke wijziging. Na elke prompt ververs je dus de pagina en zie je wat er veranderd is. De agent draait na elke wijziging zelf de tests, controleert of de app nog werkt en geeft je een link naar de pagina om te bekijken. Die afspraken staan in `AGENTS.md`.
 

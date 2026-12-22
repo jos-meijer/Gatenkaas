@@ -6,7 +6,7 @@
   --inkt: #16202e;
   --inkt-zacht: #566274;
   --lijn: #dae0e9;
-  --lijn-veld: #8692a4;
+  --lijn-veld: #78859a;
   --actie: #1257b0;
   --actie-donker: #0d3f82;
   --actie-licht: #e3edfa;
@@ -48,6 +48,13 @@
   --bs-border-radius: 8px;
   --bs-border-radius-sm: 7px;
   --bs-border-radius-lg: 12px;
+}
+
+/* De balk bovenaan mag nooit over het onderdeel liggen waar het toetsenbord is. */
+html {
+  --balk: 3.5rem;
+
+  scroll-padding-top: calc(var(--balk) + 1rem);
 }
 
 [hidden] { display: none !important; }
@@ -147,10 +154,14 @@ mark {
 .table { --bs-table-bg: var(--vlak); }
 .modal { --bs-modal-bg: var(--vlak); }
 
-.offcanvas {
-  --bs-offcanvas-width: 26rem;
-  --bs-offcanvas-bg: var(--achtergrond);
+.naar-inhoud {
+  position: fixed;
+  z-index: 1090;
+  top: 0.5rem;
+  left: 0.5rem;
 }
+
+.pagina:focus { outline: none; }
 
 /* De balk bovenaan */
 .kopbalk {
@@ -160,7 +171,7 @@ mark {
   display: flex;
   align-items: center;
   gap: 1rem;
-  height: 3.5rem;
+  height: var(--balk);
   padding: 0 1.5rem;
   border-bottom: 1px solid var(--lijn);
   background: var(--vlak);
@@ -214,6 +225,10 @@ mark {
 }
 
 .themaknop:hover { background: var(--achtergrond); }
+
+/* Het pictogram hoort bij het thema zelf, en klopt dus al voordat het JavaScript geladen is. */
+[data-bs-theme="dark"] .themaknop .bi-moon,
+[data-bs-theme="light"] .themaknop .bi-sun { display: none; }
 
 /* De pagina */
 .pagina {
@@ -363,6 +378,19 @@ mark {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   align-items: start;
   gap: 0 1.25rem;
+}
+
+.overzicht { max-width: 64rem; }
+
+.overzicht-dag {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.45rem 1rem;
+  background: var(--dag);
+  color: var(--op-dag);
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 /* Een vrijwilliger wijzigen: links de gegevens, rechts per dienst één regel. Samen passen ze op een laptopscherm. */
@@ -864,7 +892,7 @@ mark {
 
 /* Deze balk ligt op de werkbalk, zodat het rooster vrij blijft. */
 .actiebalk {
-  top: 3.5rem;
+  top: var(--balk);
   bottom: auto;
   justify-content: center;
   width: 100%;
@@ -887,34 +915,46 @@ mark {
 
 .melding :focus-visible { outline-color: var(--vlak); }
 
-/* Het paneel komt op een breed scherm op de plek van de vrijwilligers, zodat het rooster zichtbaar blijft. */
-.offcanvas.offcanvas-start { top: 3.5rem; }
-.offcanvas-body { padding: 1.25rem; }
-
-.paneel-dicht {
+/* Het venster in het midden, voor een dienst en een vrijwilliger */
+.venster-dicht {
   position: absolute;
   z-index: 3;
   top: 1rem;
   right: 1rem;
 }
 
-#paneel .persoonkop { padding-right: 2rem; }
-#venster .persoonkop { margin-bottom: 0.75rem; }
+.venster-terug {
+  align-self: flex-start;
+  margin: 1rem 0 0 1rem;
+}
+
+#venster .persoonkop {
+  margin-bottom: 0.75rem;
+  padding-right: 2rem;
+}
+
 #venster .vak { margin-bottom: 0; }
-#venster .modal-content { background: var(--achtergrond); }
-:is(#paneel, #venster) h1 { font-size: 1.4rem; }
+#venster .kolommen { gap: 1rem; }
 
-#paneel .kolommen { grid-template-columns: minmax(0, 1fr); }
+/* Op een laptop past een dienst op het scherm. Een lange lijst schuift dan zelf, en de kop blijft staan. */
+@media (min-width: 62rem) {
+  #venster .kolommen { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 
-@media (min-width: 78rem) {
-  body:has(#paneel.show) main {
-    max-width: none;
-    padding-left: 27.25rem;
+  #venster .kolommen .vak {
+    max-height: max(14rem, calc(100vh - 13.5rem));
+    overflow-y: auto;
   }
 
-  body:has(#paneel.show) :is(.mensen, .stand p) { display: none; }
-  body:has(#paneel.show) .planning { grid-template-columns: minmax(0, 1fr); }
+  #venster .kolommen .vak-kop {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    background: var(--vlak);
+  }
 }
+
+#venster .modal-content { background: var(--achtergrond); }
+#venster h1 { font-size: 1.4rem; }
 
 @media (max-width: 90rem) {
   .rooster { gap: 0.75rem; }
@@ -987,6 +1027,28 @@ mark {
 @media (max-width: 36rem) {
   .rooster { grid-template-columns: minmax(0, 1fr); }
   .actiebalk { flex-wrap: wrap; }
+
+  /* Op een telefoon staat het menu op een eigen regel onder het logo. */
+  html { --balk: 6.25rem; }
+
+  .kopbalk {
+    flex-wrap: wrap;
+    align-content: center;
+  }
+
+  .kopbalk-naam {
+    margin-right: auto;
+    font-size: 1.3rem;
+  }
+
+  .kopbalk-menu {
+    order: 1;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+  }
+
+  .kopbalk-menu a { padding: 0.45rem 0.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

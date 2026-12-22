@@ -1,16 +1,30 @@
 import { confetti, laatVliegen } from "./animatie.js";
 import { verstuur, verstuurFormulier, vrijwilligerUit } from "./utils.js";
 
-const melding = document.getElementById("melding");
-// Een dienst opent links in het paneel, met het rooster ernaast. Een vrijwilliger opent in een venster in het midden.
-const paneel = maakVenster("paneel", bootstrap.Offcanvas);
-const venster = maakVenster("venster", bootstrap.Modal);
-const vensters = [venster, paneel].filter(Boolean);
+let melding = null;
+// Een dienst en een vrijwilliger openen vanaf het overzicht en het rooster in hetzelfde venster in het midden.
+let venster = null;
 let ongedaan = null;
 
-function maakVenster(id, Soort) {
-  const element = document.getElementById(id);
-  return element && { element, inhoud: element.querySelector("[data-inhoud]"), bediening: new Soort(element), url: null };
+export function start() {
+  melding = document.getElementById("melding");
+  venster = maakVenster();
+  ongedaan = null;
+  venster?.element.addEventListener("show.bs.modal", neemMeldingMee);
+  venster?.element.addEventListener("hidden.bs.modal", ruimVensterOp);
+}
+
+function maakVenster() {
+  const element = document.getElementById("venster");
+  return element && {
+    element,
+    inhoud: element.querySelector("[data-inhoud]"),
+    terug: element.querySelector("[data-terug]"),
+    bediening: new bootstrap.Modal(element),
+    url: null,
+    vorige: [],
+    geopendVanaf: null,
+  };
 }
 
 async function haalPagina(url) {
@@ -25,7 +39,11 @@ async function haalPagina(url) {
 export async function ververs() {
   const focus = document.activeElement?.dataset.focus;
   const ingevuld = nietOpgeslagen();
-  const nieuw = await haalPagina(window.location.href);
+  const { href } = window.location;
+  const nieuw = await haalPagina(href);
+  if (href !== window.location.href) {
+    return;
+  }
   for (const deel of document.querySelectorAll("[data-ververs]")) {
     const nieuwDeel = nieuw.querySelector(`[data-ververs="${deel.dataset.ververs}"]`);
     if (nieuwDeel) {
@@ -34,7 +52,9 @@ export async function ververs() {
       nieuwDeel.scrollTop = scrollTop;
     }
   }
-  await Promise.all(vensters.filter(({ url }) => url).map((deel) => vul(deel, deel.url)));
+  if (venster?.url) {
+    await vul(venster.url);
+  }
   zetTerug(ingevuld);
   document.dispatchEvent(new Event("ververst"));
   zetFocusTerug(focus);
@@ -60,35 +80,68 @@ function zetFocusTerug(focus) {
   if (document.activeElement !== document.body) {
     return;
   }
-  const zelfde = focus && [...document.querySelectorAll(`[data-focus="${focus}"]`)].find((deel) => deel.checkVisibility());
-  (zelfde || (vensters.find(({ url }) => url)?.inhoud ?? document).querySelector("h1"))?.focus({ preventScroll: true });
+  const binnen = venster?.url ? venster.inhoud : document;
+  const zelfde = focus && [...binnen.querySelectorAll(`[data-focus="${focus}"]`)].find((deel) => deel.checkVisibility());
+  (zelfde || binnen.querySelector("h1"))?.focus({ preventScroll: true });
 }
 
-async function vul(deel, url) {
+async function vul(url) {
+  const { element } = venster;
   const pagina = await haalPagina(url);
-  deel.inhoud.replaceChildren(pagina.querySelector("[data-paneelinhoud]"));
-}
-
-async function open(deel, url) {
-  try {
-    await vul(deel, url);
-  } catch {
-    window.location.href = url;
+  if (!element.isConnected) {
     return;
   }
-  deel.url = url;
-  deel.inhoud.scrollTop = 0;
-  if (deel === paneel) {
-    venster.bediening.hide();
-  }
-  deel.bediening.show();
-  deel.inhoud.querySelector("h1").focus({ preventScroll: true });
+  venster.inhoud.replaceChildren(pagina.querySelector("[data-vensterinhoud]"));
+  venster.element.setAttribute("aria-label", titel());
 }
 
-export function sluitPaneel() {
-  for (const { bediening } of vensters) {
-    bediening.hide();
+function titel() {
+  return venster.inhoud.querySelector("h1").textContent;
+}
+
+async function open(url) {
+  const vorige = venster.url && { url: venster.url, titel: titel() };
+  if (await toon(url)) {
+    venster.vorige.push(...(vorige ? [vorige] : []));
+    toonTerug();
   }
+}
+
+async function gaTerug() {
+  if (await toon(venster.vorige.at(-1).url)) {
+    venster.vorige.pop();
+    toonTerug();
+  }
+}
+
+async function toon(url) {
+  const { element } = venster;
+  try {
+    await vul(url);
+  } catch {
+    if (element.isConnected) {
+      window.location.href = url;
+    }
+    return false;
+  }
+  if (!element.isConnected) {
+    return false;
+  }
+  venster.url = url;
+  venster.bediening.show();
+  venster.element.scrollTop = 0;
+  venster.inhoud.querySelector("h1").focus({ preventScroll: true });
+  return true;
+}
+
+function toonTerug() {
+  const vorige = venster.vorige.at(-1);
+  venster.terug.hidden = !vorige;
+  venster.terug.querySelector("span").textContent = vorige?.titel ?? "";
+}
+
+export function sluitVenster() {
+  venster?.bediening.hide();
 }
 
 export function meld(tekst, ongedaanMaken = null) {
@@ -192,14 +245,16 @@ document.addEventListener("click", (event) => {
 
   if (knop?.dataset.kopieer) {
     kopieer(knop);
+  } else if (knop?.matches("[data-terug]")) {
+    gaTerug();
   }
 
-  const link = event.target.closest("a[data-paneel], a[data-venster]");
-  const doel = link?.matches("[data-venster]") ? venster : paneel;
+  const link = event.target.closest("a[data-venster]");
   const nieuwTabblad = event.ctrlKey || event.metaKey || event.shiftKey;
-  if (link && doel && !nieuwTabblad) {
+  if (link && venster && !nieuwTabblad) {
     event.preventDefault();
-    open(doel, link.href);
+    venster.geopendVanaf ??= link.dataset.focus;
+    open(link.href);
   }
 });
 
@@ -209,6 +264,8 @@ document.addEventListener("submit", async (event) => {
     return;
   }
   event.preventDefault();
+  // De knop gaat tijdens het opslaan uit. Zo blijft het toetsenbord in het venster, en werkt Escape gewoon.
+  formulier.closest(".modal")?.focus();
   const bevestigd = formulier.dataset.bevestigd === "true";
   const url = `/api/vrijwilligers/${formulier.dataset.wijzigen}?bevestigd=${bevestigd}`;
   const vrijwilliger = await verstuurFormulier(formulier, url, "PUT", vrijwilligerUit(formulier));
@@ -240,11 +297,16 @@ document.addEventListener("input", (event) => {
   }
 });
 
-for (const deel of vensters) {
-  for (const soort of ["hidden.bs.offcanvas", "hidden.bs.modal"]) {
-    deel.element.addEventListener(soort, () => {
-      deel.url = null;
-      deel.inhoud.replaceChildren();
-    });
-  }
+// Een open venster houdt het toetsenbord vast. De melding gaat daarom mee, anders is Ongedaan maken niet te bereiken.
+function neemMeldingMee() {
+  venster.element.append(melding);
+}
+
+function ruimVensterOp() {
+  const { geopendVanaf } = venster;
+  Object.assign(venster, { url: null, vorige: [], geopendVanaf: null });
+  venster.inhoud.replaceChildren();
+  toonTerug();
+  document.body.append(melding);
+  zetFocusTerug(geopendVanaf);
 }

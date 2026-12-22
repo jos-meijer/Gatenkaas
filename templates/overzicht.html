@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% import "velden.html" as velden %}
+{% block content %}
+    <div class="overzicht" data-ververs="overzicht" data-vrij="{{ vrij }}">
+        <div class="persoonkop">
+            <h1 tabindex="-1">Overzicht</h1>
+            <p>{{ nodig - vrij }} van de {{ nodig }} plekken zijn gevuld.</p>
+        </div>
+        <div class="kolommen">
+            <section class="vak">
+                <h2 class="vak-kop">Vrije plekken ({{ vrij }})</h2>
+                {% for dag, regels in per_dag.items() %}
+                    {% set vrij_op_dag = regels | sum(attribute="vrij") %}
+                    <h3 class="overzicht-dag">{{ dag | capitalize }} <span>{% if vrij_op_dag %}{{ vrij_op_dag }} vrij{% else %}Alles vol{% endif %}</span></h3>
+                    {% for regel in regels if regel.vrij %}
+                        <div class="vak-rij">
+                            <div class="vak-tekst">
+                                <a class="rij-link" href="{{ url_for('dienst', dienst_id=regel.dienst.id) }}" data-venster data-focus="dienst-{{ regel.dienst.id }}">{{ regel.dienst.naam }}</a>
+                                <span class="text-body-secondary">{{ regel.dienst.tijd }}{{ velden.eis_kort(regel.dienst) }}</span>
+                            </div>
+                            <span>{{ regel.vrij }} vrij</span>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            </section>
+            <section class="vak">
+                <h2 class="vak-kop">Gegevens ontbreken ({{ onvolledig | length }})</h2>
+                {% for vrijwilliger in onvolledig %}
+                    <div class="vak-rij vraagt-aandacht">
+                        <div class="vak-tekst">
+                            <a class="rij-link" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster data-focus="wijzig-{{ vrijwilliger.id }}">{{ vrijwilliger.naam }}</a>
+                            <div class="text-body-secondary">De geboortedatum ontbreekt</div>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="vak-rij text-body-secondary mb-0">Van iedereen is de geboortedatum bekend.</p>
+                {% endfor %}
+            </section>
+        </div>
+    </div>
+    {% include "venster.html" %}
+{% endblock content %}

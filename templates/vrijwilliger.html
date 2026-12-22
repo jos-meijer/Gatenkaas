@@ -6,7 +6,7 @@
             <a class="btn btn-outline-secondary" href="{{ url_for('vrijwilligers') }}">Alle vrijwilligers</a>
             <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#vrijwilligerVerwijderenModal">Verwijderen</button>
         </div>
-        <div data-ververs="inhoud" data-paneelinhoud>
+        <div data-ververs="inhoud" data-vensterinhoud>
             <div class="persoonkop">
                 <h1 tabindex="-1">{{ vrijwilliger.naam }}</h1>
                 <p>{{ vrijwilliger.team | capitalize }}, {{ velden.uren(rooster.uren_van(vrijwilliger)) }}</p>
@@ -31,7 +31,7 @@
                 </div>
                 {% for dienst, uitkomst, reden in beoordelingen %}
                     <div class="vak-rij">
-                        <a class="rij-link" href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-paneel>{{ dienst.naam }}</a>
+                        <a class="rij-link" href="{{ url_for('dienst', dienst_id=dienst.id) }}" data-venster>{{ dienst.naam }}</a>
                         <span>{{ dienst.wanneer | capitalize | replace(" - ", "\u00a0-\u00a0") }}</span>
                         {% if uitkomst == INGEROOSTERD %}
                             {{ velden.afhaalknop(vrijwilliger, dienst) }}
@@ -68,7 +68,3 @@
         </div>
     </div>
 {% endblock content %}
-{% block scripts %}
-    <script type="module" src="{{ statisch('js/inroosteren.js') }}"></script>
-    <script type="module" src="{{ statisch('js/vrijwilliger_verwijderen.js') }}"></script>
-{% endblock scripts %}

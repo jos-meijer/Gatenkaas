@@ -1,8 +1,10 @@
 # Static
 
-`js/` bevat JavaScript zonder framework en zonder build-stap. Het gebruikt Bootstrap uit `layout.html`, en op het rooster canvas-confetti voor als alles vol is.
+`js/` bevat JavaScript zonder framework en zonder build-stap. Het gebruikt Bootstrap en Turbo uit `layout.html`, en canvas-confetti voor als alles vol is.
 
 - Importeer met een gewoon pad, zoals `./utils.js`. De `importmap` in `layout.html` zorgt dat de browser nooit oude en nieuwe bestanden mengt.
+- Turbo wisselt alleen de inhoud van de pagina, en een script draait dus maar één keer. Code voor een pagina staat in `start()`, en die roept `js/app.js` aan na elke wissel. Zet een luisteraar op `document` buiten `start()`, anders komt hij er elke keer bij.
+- Ga naar een andere pagina met `Turbo.visit(...)`, en niet met `window.location`.
 - Bewegingen staan in `js/animatie.js`, en staan uit voor wie dat in het systeem heeft ingesteld.
 - JavaScript is er voor formulieren, modals, het thema en het inroosteren. Roep alleen de eigen API onder `/api` aan.
 - Wie er kan en waarom niet, bepaalt de API. Zet die regels nooit in JavaScript.

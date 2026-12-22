@@ -4,7 +4,7 @@ Deze afspraken gelden voor het hele project. De AGENTS.md in een submap vult dez
 
 ## Project
 
-Gatenkaas, een prototype in FastAPI met async SQLAlchemy, Pydantic, Alembic en SQLite. De pagina's zijn Jinja-templates met Bootstrap. Nieuwe gegevens gaan via JavaScript naar de API. Waar het over gaat staat in `README.md`, het plan en de stand van zaken in `plan.md`. Alle data is nepdata.
+Gatenkaas, een prototype in FastAPI met async SQLAlchemy, Pydantic, Alembic en SQLite. De pagina's zijn Jinja-templates met Bootstrap, en Turbo wisselt van pagina zonder opnieuw te laden. Nieuwe gegevens gaan via JavaScript naar de API. Waar het over gaat staat in `README.md`, het plan en de stand van zaken in `plan.md`. Alle data is nepdata.
 
 ## Opbouw
 

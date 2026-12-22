@@ -75,7 +75,7 @@ async def test_startpagina_toont_de_diensten_per_dag(client: AsyncClient):
     await voeg_vrijwilliger_toe(client, naam="Sanne", leeftijd=22)
     await voeg_vrijwilliger_toe(client, naam="Milan", leeftijd=17)
 
-    response = await client.get("/")
+    response = await client.get("/rooster")
 
     tekst = response.text
     assert tekst.index("Donderdag 17 juni") < tekst.index("Opbouw donderdag") < tekst.index("Vrijdag 18 juni")
@@ -85,7 +85,7 @@ async def test_startpagina_toont_de_diensten_per_dag(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_zijbalk_toont_de_regels_op_volgorde(client: AsyncClient):
-    response = await client.get("/")
+    response = await client.get("/rooster")
 
     posities = [response.text.index(regel) for regel in REGELS]
     assert posities == sorted(posities)
@@ -93,7 +93,7 @@ async def test_zijbalk_toont_de_regels_op_volgorde(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_startpagina_zonder_vrijwilligers_zegt_dat_er_nog_niemand_is(client: AsyncClient):
-    response = await client.get("/")
+    response = await client.get("/rooster")
 
     assert "Er zijn nog geen vrijwilligers aangemeld" in response.text
 

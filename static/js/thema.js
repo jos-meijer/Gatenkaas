@@ -20,11 +20,6 @@ function bewaarThema(thema) {
 
 function toonThema(thema) {
   document.documentElement.dataset.bsTheme = thema;
-  const knop = document.getElementById("themaknop");
-  if (knop) {
-    knop.setAttribute("aria-label", thema === "dark" ? "Licht thema" : "Donker thema");
-    knop.querySelector("i").className = thema === "dark" ? "bi bi-sun" : "bi bi-moon";
-  }
 }
 
 function themaVanSysteem() {
@@ -39,11 +34,10 @@ systeemIsDonker.addEventListener("change", () => {
   }
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  toonThema(document.documentElement.dataset.bsTheme);
-  document.getElementById("themaknop").addEventListener("click", () => {
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#themaknop")) {
     const thema = document.documentElement.dataset.bsTheme === "dark" ? "light" : "dark";
     bewaarThema(thema);
     toonThema(thema);
-  });
+  }
 });

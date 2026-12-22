@@ -103,8 +103,7 @@ async def health(db: DbSession):
     return {"status": "ok"}
 
 
-@app.get("/", include_in_schema=False, name="home")
-async def home(request: Request, db: DbSession):
+async def rooster_gegevens(db: DbSession) -> dict[str, object]:
     vrijwilligers_lijst = await alle_vrijwilligers(db)
     rooster = await huidig_rooster(db)
     met_id = {vrijwilliger.id: vrijwilliger for vrijwilliger in vrijwilligers_lijst}
@@ -117,18 +116,26 @@ async def home(request: Request, db: DbSession):
             "kunnen": aantal_dat_kan(dienst, vrijwilligers_lijst, rooster),
         }
         per_dag.setdefault(dienst.dag_en_datum, []).append(regel)
-    return templates.TemplateResponse(
-        request,
-        "home.html",
-        {
-            "title": "Rooster",
-            "per_dag": per_dag,
-            "vrijwilligers": vrijwilligers_lijst,
-            "rooster": rooster,
-            "nodig": sum(dienst.aantal_nodig for dienst in DIENSTEN),
-            "vrij": sum(rooster.vrij(dienst) for dienst in DIENSTEN),
-        },
-    )
+    return {
+        "per_dag": per_dag,
+        "vrijwilligers": vrijwilligers_lijst,
+        "onvolledig": [vrijwilliger for vrijwilliger in vrijwilligers_lijst if vrijwilliger.geboortedatum is None],
+        "rooster": rooster,
+        "nodig": sum(dienst.aantal_nodig for dienst in DIENSTEN),
+        "vrij": sum(rooster.vrij(dienst) for dienst in DIENSTEN),
+    }
+
+
+@app.get("/", include_in_schema=False, name="overzicht")
+async def overzicht_pagina(request: Request, db: DbSession):
+    gegevens = await rooster_gegevens(db)
+    return templates.TemplateResponse(request, "overzicht.html", {"title": "Overzicht", **gegevens})
+
+
+@app.get("/rooster", include_in_schema=False, name="rooster")
+async def rooster_pagina(request: Request, db: DbSession):
+    gegevens = await rooster_gegevens(db)
+    return templates.TemplateResponse(request, "rooster.html", {"title": "Rooster", **gegevens})
 
 
 @app.get("/diensten/{dienst_id}", include_in_schema=False, name="dienst")

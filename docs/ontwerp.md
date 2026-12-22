@@ -91,12 +91,12 @@ Ronde 4 was te druk. Er stond veel op het scherm dat weinig zei, de dagen liepen
 - Elke dag is één vlak met een blauwe kop. De diensten daarin zijn gescheiden door een lijn.
 - Blauw is de enige kleur in het rooster. Een lichtblauwe regel is een vrije plek. Alleen een ontbrekende geboortedatum is geel.
 - Het rooster past zonder scrollen op een scherm van 1536 bij 730 pixels. De tijdlijn heeft ongeveer 950 pixels hoogte nodig.
-- De leeftijd staat er alleen bij als die 18 of hoger is. De rest staat in het paneel van de dienst.
+- De leeftijd staat er alleen bij als die 18 of hoger is. De rest zie je als je de dienst opent.
 - Het potlood en het kruisje verschijnen als je een rij aanwijst. Op een telefoon staan ze er altijd.
 
 Daarna is dit nog aangepast:
 
-- Wijzigen gebeurt altijd in een venster in het midden, ook bij een vrijwilliger. Een dienst opent wel links, omdat je dan het rooster ernaast wilt zien.
+- Wijzigen gebeurt altijd in een venster in het midden, bij een vrijwilliger en bij een dienst. Een dienst opende eerst links naast het rooster, maar dat kwam onverwacht.
 - Bij een vrijwilliger staat elke dienst op één regel. Gegevens en diensten passen zo samen op het scherm.
 
 ## De regels voor het ontwerp

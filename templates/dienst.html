@@ -2,7 +2,10 @@
 {% import "velden.html" as velden %}
 {% block content %}
     <div>
-        <div data-ververs="inhoud" data-paneelinhoud>
+        <div class="paginaknoppen">
+            <a class="btn btn-outline-secondary" href="{{ url_for('rooster') }}">Terug naar het rooster</a>
+        </div>
+        <div data-ververs="inhoud" data-vensterinhoud>
             <div class="persoonkop">
                 <h1 tabindex="-1">{{ dienst.naam }}</h1>
                 <p>{{ dienst.wanneer | capitalize }}. {{ velden.eis(dienst) }}.</p>
@@ -17,7 +20,7 @@
                         <div class="vak-rij {% if uitkomst == ONVOLDOENDE_INFORMATIE %}vraagt-aandacht{% endif %}">
                             <div class="vak-tekst">
                                 <a class="rij-link" href="{{ url_for('vrijwilliger', vrijwilliger_id=vrijwilliger.id) }}" data-venster>{{ vrijwilliger.naam }}</a>
-                                <div class="text-body-secondary">{% if uitkomst in (INGEROOSTERD, KAN_INGEDEELD_WORDEN) %}{{ vrijwilliger.team | capitalize }}, {{ velden.uren(rooster.uren_van(vrijwilliger)) }}{% else %}{{ resultaat.reden | replace(" - ", "\u00a0-\u00a0") }}{% endif %}</div>
+                                <div class="text-body-secondary">{% if uitkomst in (INGEROOSTERD, KAN_INGEDEELD_WORDEN) %}{{ vrijwilliger.team | capitalize }}, {{ rooster.uren_van(vrijwilliger) }} uur{% else %}{{ resultaat.reden | replace(" - ", "\u00a0-\u00a0") }}{% endif %}</div>
                             </div>
                             {% if uitkomst == INGEROOSTERD %}
                                 {{ velden.afhaalknop(vrijwilliger, dienst) }}
@@ -34,9 +37,5 @@
             {% endfor %}
             </div>
         </div>
-        <a class="btn btn-outline-secondary" href="{{ url_for('home') }}">Terug naar het rooster</a>
     </div>
 {% endblock content %}
-{% block scripts %}
-    <script type="module" src="{{ statisch('js/inroosteren.js') }}"></script>
-{% endblock scripts %}

@@ -9,23 +9,30 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" integrity="sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk" crossorigin="anonymous">
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
-        <link rel="stylesheet" href="{{ statisch('css/main.css') }}">
-        <script type="importmap">{{ {"imports": modules()} | tojson }}</script>
+        <link rel="stylesheet" href="{{ statisch('css/main.css') }}" data-turbo-track="reload">
+        <script type="importmap" data-turbo-track="reload">{{ {"imports": modules()} | tojson }}</script>
+        <meta name="turbo-cache-control" content="no-cache">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+        <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.23/dist/turbo.es2017-umd.js" integrity="sha384-2ePXINFSJiSCWUJkjFJGYdr2kyM132s7uBi9k+JISp4P+AjN9DXn4H/1enWEHu36" crossorigin="anonymous" defer></script>
+        <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" integrity="sha384-sPwMflxqfAN+Q5mvlkLmHiX3PORGbZSXHiSGPTXT9VHCD/AB+b+r+vJWsqprv+7k" crossorigin="anonymous" defer></script>
+        <script type="module" src="{{ statisch('js/app.js') }}"></script>
     </head>
     <body class="min-vh-100 d-flex flex-column">
+        <a class="btn btn-primary visually-hidden-focusable naar-inhoud" href="#inhoud">Naar de inhoud</a>
         {% import "velden.html" as velden %}
         {% set pad = request.url.path %}
         <header class="kopbalk">
-            <a class="kopbalk-naam" href="{{ url_for('home') }}"><img src="{{ statisch('logo.svg') }}" alt="" width="30" height="30">Gatenkaas</a>
+            <a class="kopbalk-naam" href="{{ url_for('overzicht') }}"><img src="{{ statisch('logo.svg') }}" alt="" width="30" height="30">Gatenkaas</a>
             <nav class="kopbalk-menu" aria-label="Hoofdmenu">
-                <a href="{{ url_for('home') }}" {% if pad == '/' or pad.startswith('/diensten') %}aria-current="true"{% endif %}>Rooster</a>
+                <a href="{{ url_for('overzicht') }}" {% if pad == '/' %}aria-current="true"{% endif %}>Overzicht</a>
+                <a href="{{ url_for('rooster') }}" {% if pad.startswith(('/rooster', '/diensten')) %}aria-current="true"{% endif %}>Rooster</a>
                 <a href="{{ url_for('vrijwilligers') }}" {% if pad.startswith('/vrijwilligers') %}aria-current="true"{% endif %}>Vrijwilligers</a>
                 <a href="{{ url_for('teams') }}" {% if pad.startswith('/teams') %}aria-current="true"{% endif %}>Teams</a>
             </nav>
-            <button class="themaknop" type="button" id="themaknop" aria-label="Donker thema"><i class="bi bi-moon" aria-hidden="true"></i></button>
+            <button class="themaknop" type="button" id="themaknop" aria-label="Wissel tussen licht en donker"><i class="bi bi-moon" aria-hidden="true"></i><i class="bi bi-sun" aria-hidden="true"></i></button>
             <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#nieuweVrijwilligerModal">{{ velden.icoon("person-plus") }} Nieuwe vrijwilliger</button>
         </header>
-        <main class="pagina">
+        <main class="pagina" id="inhoud" tabindex="-1">
             {% block content %}
             {% endblock content %}
         </main>
@@ -61,9 +68,5 @@
                 </div>
             </div>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-        <script type="module" src="{{ statisch('js/nieuwe_vrijwilliger.js') }}"></script>
-        {% block scripts %}
-        {% endblock scripts %}
     </body>
 </html>
