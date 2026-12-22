@@ -1,8 +1,3 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-donker.svg">
-  <img src="docs/logo-licht.svg" alt="Het logo van Gatenkaas, een stuk kaas met gaten" width="100%">
-</picture>
-
 # Gatenkaas
 
 Gatenkaas is een rooster voor de vrijwilligers van een festival. Je ziet per dag welke diensten nog mensen nodig hebben, en sleept iemand naar een vrije plek. Je kunt de app ook een voorstel laten doen. Mag iemand een dienst niet draaien, bijvoorbeeld omdat die nog geen 18 is of al ergens anders staat, dan houdt de app dat tegen en staat erbij waarom.
