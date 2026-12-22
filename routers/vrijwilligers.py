@@ -1,14 +1,12 @@
 from fastapi import APIRouter, HTTPException, UploadFile, status
 from pydantic import ValidationError
-from sqlalchemy import select
 
 import models
 from database import DbSession
 from inroosteren import verwijder_vrijwilliger, wijzig_vrijwilliger
-from regels.diensten import DIENSTEN
 from regels.uploaden import lees_bestand
 from routers.fouten import veldfout
-from routers.rooster import huidig_rooster
+from routers.rooster import alle_vrijwilligers, huidig_rooster
 from routers.teams import alle_teams, team_met_naam
 from schemas import (
     DienstBeoordeling,
@@ -30,14 +28,6 @@ async def vrijwilliger_of_404(db: DbSession, vrijwilliger_id: int) -> models.Vri
     if not vrijwilliger:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vrijwilliger niet gevonden")
     return vrijwilliger
-
-
-async def alle_vrijwilligers(db: DbSession, team: str | None = None) -> list[models.Vrijwilliger]:
-    query = select(models.Vrijwilliger).order_by(models.Vrijwilliger.naam)
-    if team:
-        query = query.where(models.Vrijwilliger.team == team)
-    result = await db.execute(query)
-    return list(result.scalars().all())
 
 
 async def team_bestaat_of_422(db: DbSession, team: str) -> None:
@@ -128,8 +118,7 @@ async def vrijwilliger_verwijderen(vrijwilliger_id: int, db: DbSession):
 async def diensten_beoordelen(vrijwilliger_id: int, db: DbSession):
     vrijwilliger = await vrijwilliger_of_404(db, vrijwilliger_id)
     rooster = await huidig_rooster(db)
-    beoordelingen = []
-    for dienst in DIENSTEN:
-        uitkomst, reden = rooster.beoordeel(vrijwilliger, dienst)
-        beoordelingen.append(DienstBeoordeling(dienst_id=dienst.id, dienst=dienst.naam, uitkomst=uitkomst, reden=reden))
-    return beoordelingen
+    return [
+        DienstBeoordeling(dienst_id=dienst.id, dienst=dienst.naam, uitkomst=uitkomst, reden=reden)
+        for dienst, uitkomst, reden in rooster.beoordelingen_van(vrijwilliger)
+    ]

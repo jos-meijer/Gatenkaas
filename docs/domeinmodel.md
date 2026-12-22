@@ -77,7 +77,7 @@ Een model klopt pas als het gewone en lastige situaties aankan.
 
 - `Vrijwilliger`, `Team` en `Inroostering` staan in `models.py`.
 - `Dienst` staat in `regels/diensten.py`, als vaste lijst.
-- De regels en `Rooster`, met wat je uitrekent, staan in `regels/indeling.py`.
+- De regels en `Rooster`, met de vrijwilligers en wat je uitrekent, staan in `regels/indeling.py`.
 - Inroosteren en van een dienst halen staan in `inroosteren.py`. Dat bestand bewaakt de regels die altijd gelden.
 
 ## Zelf iets anders bouwen

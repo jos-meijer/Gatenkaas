@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 
@@ -80,6 +81,10 @@ def dienst_met_id(dienst_id: str) -> Dienst | None:
         if dienst.id == dienst_id:
             return dienst
     return None
+
+
+def op_volgorde(diensten: Iterable[Dienst]) -> list[Dienst]:
+    return sorted(diensten, key=lambda dienst: dienst.begin)
 
 
 def overlapt(dienst: Dienst, andere: Dienst) -> bool:

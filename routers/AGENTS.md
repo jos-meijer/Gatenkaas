@@ -7,4 +7,4 @@ Hier staat de API. Elke router hoort bij één onderdeel en wordt in `main.py` o
 - Gebruik `DbSession` uit `database.py` voor de database, en geef een 404 met een Nederlandse melding als iets niet bestaat.
 - Verander nooit zelf een `Inroostering` in een route. Inroosteren, van een dienst halen, en een vrijwilliger wijzigen of verwijderen gaan via `inroosteren.py`. Een nieuwe handeling zet je daar ook neer, binnen `async with slot`.
 - `inroosteren.py` kent geen FastAPI. Gaat iets niet door, dan geeft het `NietGevonden`, `KanNiet` of `BevestigingNodig`, en `main.py` maakt daar een 404 of 409 van.
-- Haal data op met `alle_vrijwilligers`, `vrijwilliger_of_404`, `alle_teams`, `team_of_404`, `dienst_of_404` en `huidig_rooster`. Nieuwe ophaalfuncties komen ook hier, en `main.py` gebruikt deze functies.
+- Haal data op met `alle_vrijwilligers`, `vrijwilliger_of_404`, `alle_teams`, `team_of_404`, `dienst_of_404` en `huidig_rooster`. In het rooster zitten alle vrijwilligers al, dus haal die er niet apart bij op. Nieuwe ophaalfuncties komen ook hier, en `main.py` gebruikt deze functies.

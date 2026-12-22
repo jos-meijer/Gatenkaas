@@ -4,9 +4,8 @@ from database import DbSession
 from inroosteren import haal_van_dienst, zet_op_dienst
 from regels.diensten import DIENSTEN, Dienst, dienst_met_id
 from regels.exporteren import rooster_als_csv
-from regels.indeling import indeling, voorstel
+from regels.indeling import voorstel
 from routers.rooster import huidig_rooster
-from routers.vrijwilligers import alle_vrijwilligers
 from schemas import DienstResponse, Indeling, InroosteringCreate, InroosteringResponse
 
 router = APIRouter()
@@ -33,15 +32,14 @@ async def voorstel_ophalen(db: DbSession):
             vrijwilliger_id=vrijwilliger.id,
             vrijwilliger=vrijwilliger.naam,
         )
-        for dienst, vrijwilliger in voorstel(await alle_vrijwilligers(db), await huidig_rooster(db))
+        for dienst, vrijwilliger in voorstel(await huidig_rooster(db))
     ]
 
 
 @router.get("/export", response_class=Response)
 async def rooster_exporteren(db: DbSession):
-    vrijwilligers = {vrijwilliger.id: vrijwilliger for vrijwilliger in await alle_vrijwilligers(db)}
     return Response(
-        rooster_als_csv(await huidig_rooster(db), vrijwilligers),
+        rooster_als_csv(await huidig_rooster(db)),
         media_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="rooster.csv"'},
     )
@@ -50,7 +48,7 @@ async def rooster_exporteren(db: DbSession):
 @router.get("/{dienst_id}/indeling", response_model=list[Indeling])
 async def indeling_ophalen(dienst_id: str, db: DbSession):
     dienst = dienst_of_404(dienst_id)
-    return indeling(dienst, await alle_vrijwilligers(db), await huidig_rooster(db))
+    return (await huidig_rooster(db)).indeling_voor(dienst)
 
 
 @router.post("/{dienst_id}/inroosteringen", response_model=InroosteringResponse, status_code=status.HTTP_201_CREATED)

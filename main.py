@@ -17,21 +17,18 @@ from config import settings
 from database import DbSession, engine
 from inroosteren import BevestigingNodig, InroosterFout, NietGevonden
 from regels.bericht import bericht_voor, link_voor
-from regels.diensten import DIENSTEN
 from regels.indeling import (
     INGEROOSTERD,
     KAN_INGEDEELD_WORDEN,
     KAN_NIET,
     ONVOLDOENDE_INFORMATIE,
     REGELS,
-    aantal_dat_kan,
-    indeling,
 )
 from routers import diensten, teams, vrijwilligers
 from routers.diensten import dienst_of_404
-from routers.rooster import huidig_rooster
+from routers.rooster import alle_vrijwilligers, huidig_rooster
 from routers.teams import alle_teams, team_of_404
-from routers.vrijwilligers import alle_vrijwilligers, vrijwilliger_of_404
+from routers.vrijwilligers import vrijwilliger_of_404
 from schemas import nederlandse_foutmeldingen
 
 
@@ -105,25 +102,14 @@ async def health(db: DbSession):
 
 
 async def rooster_gegevens(db: DbSession) -> dict[str, object]:
-    vrijwilligers_lijst = await alle_vrijwilligers(db)
     rooster = await huidig_rooster(db)
-    met_id = {vrijwilliger.id: vrijwilliger for vrijwilliger in vrijwilligers_lijst}
-    per_dag = {}
-    for dienst in sorted(DIENSTEN, key=lambda dienst: dienst.begin):
-        regel = {
-            "dienst": dienst,
-            "ingeroosterd": [met_id[vrijwilliger_id] for vrijwilliger_id in rooster.ingeroosterd(dienst)],
-            "vrij": rooster.vrij(dienst),
-            "kunnen": aantal_dat_kan(dienst, vrijwilligers_lijst, rooster),
-        }
-        per_dag.setdefault(dienst.dag_en_datum, []).append(regel)
     return {
-        "per_dag": per_dag,
-        "vrijwilligers": vrijwilligers_lijst,
-        "onvolledig": [vrijwilliger for vrijwilliger in vrijwilligers_lijst if vrijwilliger.geboortedatum is None],
         "rooster": rooster,
-        "nodig": sum(dienst.aantal_nodig for dienst in DIENSTEN),
-        "vrij": sum(rooster.vrij(dienst) for dienst in DIENSTEN),
+        "per_dag": rooster.per_dag(),
+        "vrijwilligers": rooster.vrijwilligers,
+        "onvolledig": rooster.zonder_geboortedatum(),
+        "nodig": rooster.totaal_nodig(),
+        "vrij": rooster.totaal_vrij(),
     }
 
 
@@ -143,7 +129,7 @@ async def rooster_pagina(request: Request, db: DbSession):
 async def dienst_pagina(request: Request, dienst_id: str, db: DbSession):
     dienst = dienst_of_404(dienst_id)
     rooster = await huidig_rooster(db)
-    resultaten = indeling(dienst, await alle_vrijwilligers(db), rooster)
+    resultaten = rooster.indeling_voor(dienst)
     groepen = {
         uitkomst: [resultaat for resultaat in resultaten if resultaat["uitkomst"] == uitkomst]
         for uitkomst in (INGEROOSTERD, KAN_INGEDEELD_WORDEN, ONVOLDOENDE_INFORMATIE, KAN_NIET)
@@ -155,13 +141,14 @@ async def dienst_pagina(request: Request, dienst_id: str, db: DbSession):
 
 @app.get("/vrijwilligers", include_in_schema=False, name="vrijwilligers")
 async def vrijwilligers_pagina(request: Request, db: DbSession):
+    rooster = await huidig_rooster(db)
     return templates.TemplateResponse(
         request,
         "vrijwilligers.html",
         {
             "title": "Vrijwilligers",
-            "vrijwilligers": await alle_vrijwilligers(db),
-            "rooster": await huidig_rooster(db),
+            "vrijwilligers": rooster.vrijwilligers,
+            "rooster": rooster,
             "teams": await alle_teams(db),
         },
     )
@@ -172,14 +159,13 @@ async def vrijwilliger_pagina(request: Request, vrijwilliger_id: int, db: DbSess
     vrijwilliger = await vrijwilliger_of_404(db, vrijwilliger_id)
     rooster = await huidig_rooster(db)
     eigen_diensten = rooster.diensten_van(vrijwilliger)
-    beoordelingen = [(dienst, *rooster.beoordeel(vrijwilliger, dienst)) for dienst in DIENSTEN]
     return templates.TemplateResponse(
         request,
         "vrijwilliger.html",
         {
             "title": vrijwilliger.naam,
             "vrijwilliger": vrijwilliger,
-            "beoordelingen": beoordelingen,
+            "beoordelingen": rooster.beoordelingen_van(vrijwilliger),
             "bericht": bericht_voor(vrijwilliger.naam, eigen_diensten),
             "link": link_voor(vrijwilliger.naam, eigen_diensten, settings.link_adres, date.today()),
             "link_werkt_overal": "127.0.0.1" not in settings.link_adres,

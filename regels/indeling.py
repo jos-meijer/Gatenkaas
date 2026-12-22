@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import TYPE_CHECKING, TypedDict
 
-from regels.diensten import DIENSTEN, Dienst, overlapt
+from regels.diensten import DIENSTEN, Dienst, op_volgorde, overlapt
 
 if TYPE_CHECKING:
     from models import Vrijwilliger
@@ -28,6 +28,13 @@ class IndelingRegel(TypedDict):
     vrijwilliger: Vrijwilliger
     uitkomst: str
     reden: str
+
+
+class DienstStand(TypedDict):
+    dienst: Dienst
+    ingeroosterd: list[Vrijwilliger]
+    vrij: int
+    kunnen: int
 
 
 def leeftijd_op(geboortedatum: date, datum: date) -> int:
@@ -61,27 +68,60 @@ def beoordeel(
 
 @dataclass
 class Rooster:
-    """Wie er op welke dienst staat: per dienst-id de id's van de vrijwilligers."""
+    """Alle vrijwilligers, en wie er op welke dienst staat. Vragen over het rooster beantwoord je hier."""
 
+    # Per dienst-id de id's van de vrijwilligers.
     plekken: dict[str, list[int]] = field(default_factory=dict)
+    vrijwilligers: Sequence[Vrijwilliger] = ()
 
-    def ingeroosterd(self, dienst: Dienst) -> list[int]:
-        return self.plekken.get(dienst.id, [])
+    def ingeroosterd(self, dienst: Dienst) -> list[Vrijwilliger]:
+        met_id = {vrijwilliger.id: vrijwilliger for vrijwilliger in self.vrijwilligers}
+        return [met_id[vrijwilliger_id] for vrijwilliger_id in self.plekken.get(dienst.id, [])]
+
+    def bezet(self, dienst: Dienst) -> int:
+        return len(self.plekken.get(dienst.id, []))
 
     def vrij(self, dienst: Dienst) -> int:
-        return dienst.aantal_nodig - len(self.ingeroosterd(dienst))
+        return dienst.aantal_nodig - self.bezet(dienst)
+
+    def totaal_nodig(self) -> int:
+        return sum(dienst.aantal_nodig for dienst in DIENSTEN)
+
+    def totaal_vrij(self) -> int:
+        return sum(self.vrij(dienst) for dienst in DIENSTEN)
+
+    def per_dag(self) -> dict[str, list[DienstStand]]:
+        """Per dag de diensten op volgorde, met wie er staat, hoeveel plekken er vrij zijn en hoeveel mensen kunnen."""
+        dagen: dict[str, list[DienstStand]] = {}
+        for dienst in op_volgorde(DIENSTEN):
+            stand: DienstStand = {
+                "dienst": dienst,
+                "ingeroosterd": self.ingeroosterd(dienst),
+                "vrij": self.vrij(dienst),
+                "kunnen": aantal_dat_kan(dienst, self.vrijwilligers, self),
+            }
+            dagen.setdefault(dienst.dag_en_datum, []).append(stand)
+        return dagen
+
+    def zonder_geboortedatum(self) -> list[Vrijwilliger]:
+        return [vrijwilliger for vrijwilliger in self.vrijwilligers if vrijwilliger.geboortedatum is None]
 
     def diensten_van(self, vrijwilliger: Vrijwilliger) -> list[Dienst]:
-        return [dienst for dienst in DIENSTEN if vrijwilliger.id in self.ingeroosterd(dienst)]
+        return [dienst for dienst in DIENSTEN if vrijwilliger.id in self.plekken.get(dienst.id, [])]
 
     def uren_van(self, vrijwilliger: Vrijwilliger) -> int:
         return sum(dienst.uren for dienst in self.diensten_van(vrijwilliger))
 
     def beoordeel(self, vrijwilliger: Vrijwilliger, dienst: Dienst) -> tuple[str, str]:
-        ingeroosterd = self.ingeroosterd(dienst)
-        if vrijwilliger.id in ingeroosterd:
+        if vrijwilliger.id in self.plekken.get(dienst.id, []):
             return INGEROOSTERD, "Staat op deze dienst"
-        return beoordeel(vrijwilliger, dienst, len(ingeroosterd), self.diensten_van(vrijwilliger))
+        return beoordeel(vrijwilliger, dienst, self.bezet(dienst), self.diensten_van(vrijwilliger))
+
+    def beoordelingen_van(self, vrijwilliger: Vrijwilliger) -> list[tuple[Dienst, str, str]]:
+        return [(dienst, *self.beoordeel(vrijwilliger, dienst)) for dienst in DIENSTEN]
+
+    def indeling_voor(self, dienst: Dienst) -> list[IndelingRegel]:
+        return indeling(dienst, self.vrijwilligers, self)
 
 
 def indeling(dienst: Dienst, vrijwilligers: Sequence[Vrijwilliger], rooster: Rooster) -> list[IndelingRegel]:
@@ -103,16 +143,18 @@ def aantal_dat_kan(dienst: Dienst, vrijwilligers: Sequence[Vrijwilliger], rooste
     return telling(dienst, vrijwilligers, rooster)[KAN_INGEDEELD_WORDEN]
 
 
-def voorstel(vrijwilligers: Sequence[Vrijwilliger], rooster: Rooster) -> list[tuple[Dienst, Vrijwilliger]]:
+def voorstel(rooster: Rooster) -> list[tuple[Dienst, Vrijwilliger]]:
     """Vult de lastigste dienst eerst, telkens met wie de minste uren heeft. Het rooster zelf verandert niet."""
-    concept = Rooster({dienst_id: list(plekken) for dienst_id, plekken in rooster.plekken.items()})
+    concept = Rooster(
+        {dienst_id: list(plekken) for dienst_id, plekken in rooster.plekken.items()}, rooster.vrijwilligers
+    )
     paren: list[tuple[Dienst, Vrijwilliger]] = []
     while True:
         opties: list[tuple[int, Dienst, list[Vrijwilliger]]] = []
         for dienst in DIENSTEN:
             kandidaten = [
                 vrijwilliger
-                for vrijwilliger in vrijwilligers
+                for vrijwilliger in concept.vrijwilligers
                 if concept.beoordeel(vrijwilliger, dienst)[0] == KAN_INGEDEELD_WORDEN
             ]
             if kandidaten:
