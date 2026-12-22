@@ -44,7 +44,7 @@ Op het scherm viel het tegen. Het was te leeg, en de links nodigden niet uit om 
 
 ### Ronde 2
 
-Deze ontwerpen zijn gevuld met nepgegevens en je kunt er echt in inroosteren. Open [ontwerpen/ronde-2.html](ontwerpen/ronde-2.html) in je browser om ze te proberen.
+Deze ontwerpen waren losse pagina's met nepgegevens, en je kon er echt in inroosteren.
 
 | Ontwerp | Wat centraal staat | Sterk in | Zwak in |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ Bij nader inzien ging de grap te ver. De vorm kostte veel ruimte, leunde te veel
 
 ### Ronde 3
 
-We hielden de werking en lieten de kaas los. Open [ontwerpen/ronde-3.html](ontwerpen/ronde-3.html) in je browser.
+We hielden de werking en lieten de kaas los.
 
 - De naam en het logo blijven Gatenkaas. De rest is een gewoon rooster.
 - De vrijwilligers staan links, met een zoekveld en hun uren. De dagen staan ernaast.
